@@ -1,0 +1,9 @@
+{
+  "field": "pressure_von_mises_mpa",
+  "label": "Pressure-load von Mises stress (MPa)",
+  "association": "CELLS",
+  "reflect": [
+    "x",
+    "y"
+  ]
+}

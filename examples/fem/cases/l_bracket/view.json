@@ -1,0 +1,10 @@
+{
+  "field": "tip_load_von_mises_mpa",
+  "label": "Tip-load von Mises stress (MPa)",
+  "association": "CELLS",
+  "view": [
+    1,
+    -1,
+    -1
+  ]
+}

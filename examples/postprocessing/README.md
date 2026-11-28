@@ -8,10 +8,13 @@ color legend. Sampled profiles are saved as CSV and as vector PDF and SVG.
 Run from the repository root. `pvpython` must be able to render off-screen. ParaView
 builds that use GLX still need an accessible X display, such as an existing display
 or one provided by Xvfb. On Ubuntu 22.04 the packaged ParaView 5.10 worked with
-`DISPLAY=:0 PYTHONPATH=/usr/lib/python3/dist-packages`. Use a separate Python interpreter
+`DISPLAY=:0 PYTHONPATH=/usr/lib/python3/dist-packages` set for `pvpython`. Use a separate Python interpreter
 with Matplotlib installed for `publication.py` if the ParaView interpreter lacks it.
 For example, use `uv run --no-project --with matplotlib python` in place of `python3`.
 [ParaView scripting and export documentation](https://docs.paraview.org/en/v5.10.0/UsersGuide/savingResults.html)
+
+The [FEM gallery](../fem/README.md#mesh-and-solution-gallery) builds the reference mesh,
+solves the model and writes both views in one command.
 
 ## Heat sink (FEM)
 
@@ -23,7 +26,7 @@ temperature rise in K on the undeformed solid. The line runs through the base at
 pvpython --force-offscreen-rendering examples/postprocessing/render.py \
   runs/heat_sink/solution.vtu runs/heat_sink_figures \
   --field temperature_rise_k --label 'Temperature rise (K)' --length-unit mm \
-  --line 1 20 1.5 39 20 1.5
+  --line 1 20 1.5 39 20 1.5 --isometric
 python3 examples/postprocessing/publication.py runs/heat_sink_figures
 ```
 
@@ -101,6 +104,7 @@ python3 examples/postprocessing/publication.py runs/pipe_mesh_figures
 ## Figure settings and outputs
 
 - Field scenes use ParaView's **Fast** preset on its **Warm Gray** background.
+  Pass `--isometric` for an orthographic isometric camera and a white background.
   The publication legend uses the same Lab-interpolated colors and numeric range
   as the scene.
   [Kitware's colormap and background guidance](https://www.kitware.com/new-default-colormap-and-background-in-next-paraview-release/)

@@ -9,6 +9,21 @@ upper exhaust. The design varies supply speed, temperature and vent height.
 
 ## Mesh and results
 
+| Full 3D mesh | Saved OpenFOAM field |
+| --- | --- |
+| [![Isometric full-domain mesh for Ventilated room with a seated occupant](mesh_3d.png)](mesh_3d.png) | [![Temperature (K) across the full domain for Ventilated room with a seated occupant](solution_3d.png)](solution_3d.png) |
+
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Occupant and floor mesh
+
+[![Isometric view of the occupant and floor wall mesh](body_mesh_3d.png)](body_mesh_3d.png)
+
+The room walls hide the occupant in the full-domain view. This close-up shows the `floor` and
+`person` patches from the OpenFOAM mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial human_comfort mesh section](mesh.png) | ![Temperature (K) at iteration 200](results.png) |
@@ -52,7 +67,7 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py human_comfort
 ```
 
-The workflow writes to `runs/cfd_gallery/human_comfort/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
+The workflow writes to `runs/cfd_gallery/human_comfort/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
 field association, color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

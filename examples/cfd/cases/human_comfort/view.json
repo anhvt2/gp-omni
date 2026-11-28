@@ -19,5 +19,6 @@
       0
     ],
     "field": "T"
-  }
+  },
+  "isometric": {"body_patches": ["floor", "person"]}
 }

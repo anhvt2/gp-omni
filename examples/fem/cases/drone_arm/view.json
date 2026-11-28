@@ -1,0 +1,5 @@
+{
+  "field": "side_impact_von_mises_mpa",
+  "label": "Side-impact von Mises stress (MPa)",
+  "association": "CELLS"
+}

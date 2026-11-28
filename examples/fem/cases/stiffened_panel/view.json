@@ -1,0 +1,5 @@
+{
+  "field": "pressure_displacement_mm",
+  "label": "Pressure-load displacement (mm)",
+  "association": "POINTS"
+}

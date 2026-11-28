@@ -10,6 +10,14 @@ limit.
 
 ## Mesh and results
 
+| Full 3D mesh | Saved OpenFOAM field |
+| --- | --- |
+| [![Isometric full-domain mesh for Water pipe with a 180 degree bend](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Water pipe with a 180 degree bend](solution_3d.png)](solution_3d.png) |
+
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial pipe mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
@@ -56,7 +64,7 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py pipe
 ```
 
-The workflow writes to `runs/cfd_gallery/pipe/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
+The workflow writes to `runs/cfd_gallery/pipe/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
 field association, color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

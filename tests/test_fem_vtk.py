@@ -14,7 +14,12 @@ sys.path[:0] = [str(ROOT / "examples/fem"), str(ROOT)]
 
 from common import solid
 
-from examples.postprocessing.fem import write_solution
+from examples.postprocessing.fem import (
+    VTK_EDGES,
+    exterior_faces,
+    reflect_tetrahedra,
+    write_solution,
+)
 
 
 def test_quadratic_tetrahedron_export(tmp_path):
@@ -41,3 +46,38 @@ def test_quadratic_tetrahedron_export(tmp_path):
     )
     stress = solid.von_mises(result)
     np.testing.assert_allclose(exported.cell_data["load_von_mises_mpa"][0], stress.values[:, 0])
+
+
+@pytest.mark.parametrize("quadratic", [False, True])
+def test_quarter_reconstruction_welds_seams_and_preserves_fields(quadratic):
+    corners = np.vstack((np.zeros(3), np.eye(3)))
+    points = corners
+    cell_type = "tetra"
+    if quadratic:
+        points = np.vstack((corners, [(corners[a] + corners[b]) / 2 for a, b in VTK_EDGES]))
+        cell_type = "tetra10"
+    mesh = meshio.Mesh(
+        points,
+        [(cell_type, np.arange(len(points))[None, :])],
+        point_data={"displacement": 2 * points, "temperature": points.sum(axis=1)},
+        cell_data={"stress": [np.array([17.0])]},
+    )
+    rebuilt = reflect_tetrahedra(mesh, (0, 1))
+    cells = rebuilt.cells[0].data
+    assert rebuilt.cells[0].type == cell_type
+    assert cells.shape == (4, len(points))
+    assert len(np.unique(rebuilt.points, axis=0)) == len(rebuilt.points)
+    outer = rebuilt.points[exterior_faces(cells)]
+    assert not (outer[:, :, :2] == 0).all(axis=1).any()
+    vertices = rebuilt.points[cells[:, :4]]
+    assert np.all(np.linalg.det(vertices[:, 1:] - vertices[:, :1]) > 0)
+    if quadratic:
+        for node, (a, b) in enumerate(VTK_EDGES, start=4):
+            np.testing.assert_allclose(
+                rebuilt.points[cells[:, node]], (vertices[:, a] + vertices[:, b]) / 2
+            )
+    np.testing.assert_allclose(rebuilt.point_data["displacement"], 2 * rebuilt.points)
+    np.testing.assert_allclose(
+        rebuilt.point_data["temperature"], np.abs(rebuilt.points).sum(axis=1)
+    )
+    np.testing.assert_allclose(rebuilt.cell_data["stress"][0], np.full(4, 17.0))

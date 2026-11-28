@@ -9,6 +9,14 @@ tracking for a single particle size.
 
 ## Mesh and results
 
+| Full 3D mesh | Saved OpenFOAM field |
+| --- | --- |
+| [![Isometric full-domain mesh for Reverse-flow cyclone](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Reverse-flow cyclone](solution_3d.png)](solution_3d.png) |
+
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial cyclone_separator mesh surface](mesh.png) | ![Speed \|U\| (m/s) at iteration 201](results.png) |
@@ -52,7 +60,7 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py cyclone_separator
 ```
 
-The workflow writes to `runs/cfd_gallery/cyclone_separator/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
+The workflow writes to `runs/cfd_gallery/cyclone_separator/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
 field association, color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

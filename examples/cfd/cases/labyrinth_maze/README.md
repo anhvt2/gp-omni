@@ -9,6 +9,16 @@ and length are design variables in a leakage problem.
 
 ## Mesh and results
 
+| Domain | Mesh | Saved OpenFOAM field |
+| --- | --- | --- |
+| Reconstructed full domain | [![Isometric full-domain mesh for Labyrinth seal filling with water](mesh_3d.png)](mesh_3d.png) | [![Water volume fraction across the full domain for Labyrinth seal filling with water](solution_3d.png)](solution_3d.png) |
+| Solved axisymmetric wedge | [![Isometric mesh of the solved axisymmetric wedge for Labyrinth seal filling with water](computational_mesh_3d.png)](computational_mesh_3d.png) | [![Water volume fraction in the solved axisymmetric wedge for Labyrinth seal filling with water](computational_solution_3d.png)](computational_solution_3d.png) |
+
+The full domain uses 72 revolved copies of the solved wedge. The gallery joins the matching faces across each seam.
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial labyrinth_maze mesh section](mesh.png) | ![Water volume fraction at t = 0.0001 s](results.png) |
@@ -53,7 +63,8 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py labyrinth_maze
 ```
 
-The workflow writes to `runs/cfd_gallery/labyrinth_maze/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
-field association, color range, camera, and source run. See the
+The workflow writes to `runs/cfd_gallery/labyrinth_maze/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. The `computational_*_3d` directories contain the
+original solved domain. Each `figure.json` records the saved time, field association,
+color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

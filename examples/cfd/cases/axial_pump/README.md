@@ -9,6 +9,16 @@ rotor incidence and camber and stator offset at the prescribed operating point.
 
 ## Mesh and results
 
+| Domain | Mesh | Saved OpenFOAM field |
+| --- | --- | --- |
+| Reconstructed full domain | [![Isometric full-domain mesh for Axial water pump with stator](mesh_3d.png)](mesh_3d.png) | [![Kinematic pressure (m²/s²) across the full domain for Axial water pump with stator](solution_3d.png)](solution_3d.png) |
+| Solved periodic passage | [![Isometric mesh of the solved periodic passage for Axial water pump with stator](computational_mesh_3d.png)](computational_mesh_3d.png) | [![Kinematic pressure (m²/s²) in the solved periodic passage for Axial water pump with stator](computational_solution_3d.png)](computational_solution_3d.png) |
+
+The full domain uses 7 rotated copies of the solved passage. The gallery joins the matching faces across each seam.
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial axial_pump mesh section](mesh.png) | ![Kinematic pressure (m²/s²) at iteration 200](results.png) |
@@ -25,8 +35,8 @@ failed quality checks. The measured flow imbalance was 0.00%.
 ![Full-annulus solved field for axial_pump](annulus.png)
 
 The transverse section at `z = 0.064 m` shows 7 rotational copies of the solved
-passage. The editable `figures/annulus/scene.pvsm` contains the full 3D reconstruction.
-Move the slice or show the merged volume in ParaView to inspect another location.
+passage. Open `figures/solution_3d/scene.pvsm` in ParaView to inspect the joined volume
+or move the cutaway to another location.
 
 ## Boundary conditions
 
@@ -61,7 +71,8 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py axial_pump
 ```
 
-The workflow writes to `runs/cfd_gallery/axial_pump/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
-field association, color range, camera, and source run. See the
+The workflow writes to `runs/cfd_gallery/axial_pump/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. The `computational_*_3d` directories contain the
+original solved domain. Each `figure.json` records the saved time, field association,
+color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

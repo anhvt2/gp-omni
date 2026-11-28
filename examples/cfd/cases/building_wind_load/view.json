@@ -35,5 +35,6 @@
       1.45
     ],
     "field": "U"
-  }
+  },
+  "isometric": {"show_body": true}
 }

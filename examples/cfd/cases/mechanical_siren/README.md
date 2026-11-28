@@ -9,6 +9,22 @@ Port count, gap and speed vary pressure amplitude under a pressure-drop constrai
 
 ## Mesh and results
 
+| Full 3D mesh | Saved OpenFOAM field |
+| --- | --- |
+| [![Isometric full-domain mesh for Sliding-mesh siren](mesh_3d.png)](mesh_3d.png) | [![Kinematic pressure (m²/s²) across the full domain for Sliding-mesh siren](solution_3d.png)](solution_3d.png) |
+
+The solved mesh spans the full turn, with coupled interfaces between its mesh regions.
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Rotor surface mesh
+
+[![Isometric view of the slotted rotor wall mesh](rotor_mesh_3d.png)](rotor_mesh_3d.png)
+
+The duct hides the rotor in the full-domain view. This close-up shows the `rotor_walls` patch
+from the OpenFOAM mesh: the slotted disc with the hub and casing bands of the rotating zone.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial mechanical_siren mesh section](mesh.png) | ![Kinematic pressure (m²/s²) at t = 0.0042 s](results.png) |
@@ -60,7 +76,7 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py mechanical_siren
 ```
 
-The workflow writes to `runs/cfd_gallery/mechanical_siren/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
+The workflow writes to `runs/cfd_gallery/mechanical_siren/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
 field association, color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

@@ -9,6 +9,21 @@ speed change shaft power while preserving the measured mixing speed.
 
 ## Mesh and results
 
+| Full 3D mesh | Saved OpenFOAM field |
+| --- | --- |
+| [![Isometric full-domain mesh for Rushton turbine in a stirred vessel](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Rushton turbine in a stirred vessel](solution_3d.png)](solution_3d.png) |
+
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Impeller surface mesh
+
+[![Isometric view of the impeller and shaft wall mesh](rotor_mesh_3d.png)](rotor_mesh_3d.png)
+
+The vessel hides the impeller in the full-domain view. This close-up shows the `impeller` and
+`shaft` patches from the OpenFOAM mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial rushton_impeller mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
@@ -52,7 +67,7 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py rushton_impeller
 ```
 
-The workflow writes to `runs/cfd_gallery/rushton_impeller/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
+The workflow writes to `runs/cfd_gallery/rushton_impeller/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
 field association, color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

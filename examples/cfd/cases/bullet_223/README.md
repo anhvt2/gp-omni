@@ -8,6 +8,23 @@ This archived example uses a structured axisymmetric mesh for a short compressib
 
 ## Mesh and results
 
+| Domain | Mesh | Saved OpenFOAM field |
+| --- | --- | --- |
+| Reconstructed full domain | [![Isometric full-domain mesh for Supersonic bullet](mesh_3d.png)](mesh_3d.png) | [![Density (kg/m³) across the full domain for Supersonic bullet](solution_3d.png)](solution_3d.png) |
+| Solved axisymmetric wedge | [![Isometric mesh of the solved axisymmetric wedge for Supersonic bullet](computational_mesh_3d.png)](computational_mesh_3d.png) | [![Density (kg/m³) in the solved axisymmetric wedge for Supersonic bullet](computational_solution_3d.png)](computational_solution_3d.png) |
+
+The full domain uses 72 revolved copies of the solved wedge. The gallery joins the matching faces across each seam.
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Bullet surface mesh
+
+[![Isometric view of the revolved bullet wall mesh](body_mesh_3d.png)](body_mesh_3d.png)
+
+The far-field boundary hides the bullet in the full-domain view. This close-up shows the
+`body` patch from the OpenFOAM mesh, revolved through 360°.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial bullet_223 mesh section](mesh.png) | ![Density (kg/m³) at t = 2e-06 s](results.png) |
@@ -34,7 +51,8 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py bullet_223
 ```
 
-The workflow writes to `runs/cfd_gallery/bullet_223/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
-field association, color range, camera, and source run. See the
+The workflow writes to `runs/cfd_gallery/bullet_223/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. The `computational_*_3d` directories contain the
+original solved domain. Each `figure.json` records the saved time, field association,
+color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

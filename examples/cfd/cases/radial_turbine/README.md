@@ -9,6 +9,14 @@ vane angle and runner exit offset affect delivered power and efficiency.
 
 ## Mesh and results
 
+| Full 3D mesh | Saved OpenFOAM field |
+| --- | --- |
+| [![Isometric full-domain mesh for Hot-gas radial inflow turbine](mesh_3d.png)](mesh_3d.png) | [![Static pressure (Pa) across the full domain for Hot-gas radial inflow turbine](solution_3d.png)](solution_3d.png) |
+
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial radial_turbine mesh section](mesh.png) | ![Static pressure (Pa) at iteration 200](results.png) |
@@ -51,7 +59,7 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py radial_turbine
 ```
 
-The workflow writes to `runs/cfd_gallery/radial_turbine/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
+The workflow writes to `runs/cfd_gallery/radial_turbine/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
 field association, color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

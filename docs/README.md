@@ -10,6 +10,7 @@ complete Bayesian optimization pipeline.
 | [DAG co-kriging](dag-cokriging.md) | Hierarchical fidelities with multiple parents |
 | [Benchmark accuracy](test_function_accuracy.md) | Analytical test functions, regression results, and reproduction settings |
 | [Engineering design examples](../examples/README.md) | Solver-backed FEM and OpenFOAM optimization, mesh preparation, and publication figures |
+| [ParaView Fast colormap](colormap.md) | Default palette for CFD and FEM solution fields |
 | [Configuration](../config/README.md) | Model, training, inference, and optimization defaults |
 | [Visual identity](visual_identity.md) | Repo icon, banner, palette, and naming |
 

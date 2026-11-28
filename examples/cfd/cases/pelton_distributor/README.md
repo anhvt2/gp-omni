@@ -9,6 +9,14 @@ pressure-loss constraint.
 
 ## Mesh and results
 
+| Full 3D mesh | Saved OpenFOAM field |
+| --- | --- |
+| [![Isometric full-domain mesh for Pelton turbine distributor](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Pelton turbine distributor](solution_3d.png)](solution_3d.png) |
+
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial pelton_distributor mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
@@ -52,7 +60,7 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py pelton_distributor
 ```
 
-The workflow writes to `runs/cfd_gallery/pelton_distributor/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
+The workflow writes to `runs/cfd_gallery/pelton_distributor/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
 field association, color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

@@ -9,6 +9,14 @@ uses steady prescribed inhalation with pressure outlets.
 
 ## Mesh and results
 
+| Full 3D mesh | Saved OpenFOAM field |
+| --- | --- |
+| [![Isometric full-domain mesh for Idealized upper airway](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Idealized upper airway](solution_3d.png)](solution_3d.png) |
+
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial human_upper_airways mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
@@ -52,7 +60,7 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py human_upper_airways
 ```
 
-The workflow writes to `runs/cfd_gallery/human_upper_airways/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
+The workflow writes to `runs/cfd_gallery/human_upper_airways/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
 field association, color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

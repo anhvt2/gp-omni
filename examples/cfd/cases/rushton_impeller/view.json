@@ -19,5 +19,6 @@
       0
     ],
     "field": "U"
-  }
+  },
+  "isometric": {"rotor_patches": ["impeller", "shaft"]}
 }

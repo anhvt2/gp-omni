@@ -1,0 +1,5 @@
+{
+  "field": "bearing_von_mises_mpa",
+  "label": "Bearing-load von Mises stress (MPa)",
+  "association": "CELLS"
+}

@@ -104,21 +104,38 @@ the [pipe bend](cases/pipe/README.md), run:
 python3 examples/cfd/gallery.py pipe
 ```
 
-The gallery command creates or reuses a passing smoke mesh and a solved reference
-with retained fields. It exports the selected field and saved time to VTK, then
-renders both views using the settings in the case directory. It writes the
-previews, editable `scene.pvsm` files and `figure.json` provenance under
-`runs/cfd_gallery/<case-id>/figures/`. Open a state in ParaView and point it at the
-corresponding `internal.vtu` in `mesh/galleryVTK/` or `reference/galleryVTK/` if
-the run directory has moved. Generate full-resolution figures with
-`examples/postprocessing/publication.py` and the directory containing the scene.
+The gallery creates or reuses a passing smoke mesh and a solved reference with retained
+fields. It exports the selected field and saved time to VTK and renders white-background
+isometric views alongside the original cross-sections. Internal flows use a cutaway to
+show the field inside the domain. External body cases show the meshed body walls and
+sections through the nearby flow. Two-dimensional cases with `empty` patches use planar views.
 
-The 14 examples with a matching rotational `cyclic` pair also include a
-full-annulus field, as shown in the [axial fan case](cases/axial_fan/README.md#full-annulus-field).
-The gallery reads the pitch from the paired mesh faces and tiles the saved sector
-through 360°. Scalars carry over to each sector and vectors rotate with the mesh.
-The preview shows a transverse section and `figures/annulus/scene.pvsm` contains
-the full 3D periodic reconstruction.
+| Figure directories | Content |
+| --- | --- |
+| `mesh_3d`, `solution_3d` | Full-domain mesh and saved field |
+| `computational_mesh_3d`, `computational_solution_3d` | Original periodic passage, symmetry half, or axisymmetric wedge |
+| `rotor_mesh_3d` | Wall mesh of an open or enclosed rotor |
+| `body_mesh_3d` | Wall mesh of a part that the surrounding domain hides |
+| `mesh`, `reference`, `annulus` | Diagnostic sections, including a transverse annulus section where applicable |
+
+For a periodic passage, the gallery reads the pitch from the paired mesh faces and
+rotates the saved mesh and vectors through 360°. It similarly revolves an axisymmetric
+wedge or reflects a symmetry half. The reconstruction welds shared points at those seams
+and carries over the saved field. Full-domain solves use their existing meshes, including
+any AMI coupling between rotating and stationary regions.
+
+```bash
+python3 examples/cfd/gallery.py axial_fan --isometric-only --publish
+```
+
+Use `--isometric-only` to skip the diagnostic sections and `--publish` to copy the
+isometric PNGs into the case README directory. Each figure under
+`runs/cfd_gallery/<case-id>/figures/` includes a preview, an editable `scene.pvsm`,
+and `figure.json` provenance. In ParaView, show the upstream volume to inspect the full
+field or adjust the cutaway. If the run directory has moved, redirect the state to the
+matching export in `mesh/galleryVTK/`, `reference/galleryVTK/` or `mesh/galleryWalls/`.
+Use `examples/postprocessing/publication.py` with a figure directory to render a
+publication figure.
 
 Use `--output` for a fresh gallery directory under `runs/`. Set `CFD_RUNS` to
 change the host runs directory, which the launcher mounts at `/runs`. If an

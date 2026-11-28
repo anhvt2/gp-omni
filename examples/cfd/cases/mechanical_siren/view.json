@@ -20,5 +20,6 @@
     ],
     "field": "p"
   },
-  "pressure_probes": true
+  "pressure_probes": true,
+  "isometric": {"rotor_patches": ["rotor_walls"]}
 }

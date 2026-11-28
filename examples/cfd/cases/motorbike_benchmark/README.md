@@ -9,6 +9,14 @@ surface level change computational cost while drag is constrained.
 
 ## Mesh and results
 
+| Full 3D mesh | Saved OpenFOAM field |
+| --- | --- |
+| [![Isometric full-domain mesh for Solver run time on the motorbike geometry](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Solver run time on the motorbike geometry](solution_3d.png)](solution_3d.png) |
+
+The mesh view shows the body walls. The solution shows two sections of the near-body flow.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial motorbike_benchmark mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
@@ -52,7 +60,7 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py motorbike_benchmark
 ```
 
-The workflow writes to `runs/cfd_gallery/motorbike_benchmark/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
+The workflow writes to `runs/cfd_gallery/motorbike_benchmark/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
 field association, color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

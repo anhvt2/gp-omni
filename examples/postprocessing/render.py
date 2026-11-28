@@ -13,6 +13,7 @@ from vtkmodules.vtkCommonCore import vtkVersion
 from vtkmodules.vtkCommonDataModel import vtkUnstructuredGrid
 from vtkmodules.vtkCommonExecutionModel import vtkAlgorithm
 from vtkmodules.vtkFiltersCore import vtkProbeFilter
+from vtkmodules.vtkFiltersGeometry import vtkDataSetSurfaceFilter
 from vtkmodules.vtkFiltersSources import vtkLineSource
 from vtkmodules.vtkRenderingCore import vtkColorTransferFunction
 
@@ -51,14 +52,18 @@ def unit(vector):
     return vector / length
 
 
-def frame(view, bounds, direction, up):
+def frame(view, bounds, direction, up, points=None):
     corners = np.array(list(product(*np.asarray(bounds).reshape(3, 2))))
     center = (corners.max(axis=0) + corners.min(axis=0)) / 2
     eye = unit(direction)
     up = unit(up if up is not None else ((0, 0, 1) if abs(eye[2]) < 0.9 else (0, 1, 0)))
     right = unit(np.cross(up, eye))
     vertical = np.cross(eye, right)
-    width, height = np.ptp(corners @ right), np.ptp(corners @ vertical)
+    points = corners if points is None else points
+    horizontal, vertical_pos = (points - center) @ right, (points - center) @ vertical
+    width, height = np.ptp(horizontal), np.ptp(vertical_pos)
+    center += right * (horizontal.min() + horizontal.max()) / 2
+    center += vertical * (vertical_pos.min() + vertical_pos.max()) / 2
     scale = 0.56 * max(height, width * VIEW_SIZE[1] / VIEW_SIZE[0])
     view.CameraParallelProjection = 1
     view.CameraFocalPoint = center.tolist()
@@ -130,36 +135,160 @@ def sample_profile(dataset, args):
     }
 
 
+def weld(blocks, tolerance):
+    merged = simple.MergeBlocks(Input=blocks)
+    merged.ToleranceIsAbsolute = 1
+    merged.Tolerance = tolerance
+    merged.UpdatePipeline()
+    return merged
+
+
+def angular_blocks(source, args):
+    sectors = simple.AngularPeriodicFilter(Input=source)
+    sectors.Axis = f"Axis {args.rotation_axis}"
+    sectors.IterationMode = "Manual"
+    sectors.NumberOfPeriods = args.annulus_copies
+    sectors.RotationAngle = 360 / args.annulus_copies
+    sectors.ComputeRotationsOnTheFly = 0
+    return sectors
+
+
+def reconstruct(source, args):
+    info = source.GetDataInformation()
+    cells, points = info.GetNumberOfCells(), info.GetNumberOfPoints()
+    # OpenFOAM's VTK points are single precision. Allow for rounding when rotating
+    # a point and matching it with the corresponding point on the next passage.
+    extent = np.ptp(np.asarray(info.GetBounds()).reshape(3, 2), axis=1).max()
+    tolerance = 4 * np.finfo(np.float32).eps * extent
+    if args.annulus_copies:
+        copies = args.annulus_copies
+        blocks = angular_blocks(source, args)
+    else:
+        copies = 2
+        mirror = simple.Reflect(Input=source)
+        mirror.Plane = "Y"
+        mirror.Center = 0
+        mirror.CopyInput = 0
+        mirror.FlipAllInputArrays = 1
+        blocks = simple.GroupDatasets(Input=[source, mirror])
+    merged = weld(blocks, tolerance) if args.isometric else simple.MergeBlocks(Input=blocks)
+    if not args.isometric:
+        merged.MergePoints = 0
+        merged.UpdatePipeline()
+    result = merged.GetDataInformation()
+    if result.GetNumberOfCells() != cells * copies:
+        raise ValueError("the reconstructed volume has an unexpected cell count")
+    if args.isometric and result.GetNumberOfPoints() >= points * copies:
+        raise ValueError("the reconstructed volume has no welded seam points")
+    return merged
+
+
+def wall_surface(args):
+    wall = simple.XMLPolyDataReader(FileName=[str(args.wall.resolve())])
+    if args.annulus_copies:
+        return weld(angular_blocks(wall, args), 0)
+    if args.reflect_y:
+        reflected = simple.Reflect(Input=wall)
+        reflected.Plane = "Y"
+        reflected.Center = 0
+        reflected.CopyInput = 1
+        wall = reflected
+    wall.UpdatePipeline()
+    return wall
+
+
+def isometric_frame(bounds, wall, section):
+    if not wall:
+        return bounds
+    bounds = np.array(wall.GetDataInformation().GetBounds()).reshape(3, 2)
+    if section:
+        # Keep the near wake as well as the body. Streamwise flow is along x.
+        width = np.ptp(bounds[0])
+        bounds[0] += [-0.25 * width, 0.75 * width]
+        axis = np.argmax(np.abs(section[3:]))
+        bounds[axis, 0] = min(bounds[axis, 0], section[axis])
+        bounds[axis, 1] = max(bounds[axis, 1], section[axis])
+        pad = 0.12 * max(np.ptp(bounds[1]), np.ptp(bounds[2]))
+        bounds[1:] += [-pad, pad]
+    return bounds.flatten().tolist()
+
+
+def slice_volume(source, section, triangulate):
+    origin, normal = np.asarray(section).reshape(2, 3)
+    sliced = simple.Slice(Input=source)
+    sliced.SliceType.Origin = origin.tolist()
+    sliced.SliceType.Normal = unit(normal).tolist()
+    sliced.Triangulatetheslice = int(triangulate)
+    sliced.UpdatePipeline()
+    return sliced
+
+
+def plane_clip(source, origin, normal):
+    clipped = simple.Clip(Input=source)
+    clipped.ClipType.Origin = list(origin)
+    clipped.ClipType.Normal = list(normal)
+    clipped.Invert = 1
+    clipped.UpdatePipeline()
+    return clipped
+
+
+def body_sections(source, wall, section, bounds):
+    wall_bounds = np.asarray(wall.GetDataInformation().GetBounds()).reshape(3, 2)
+    lower, upper = wall_bounds[2]
+    horizontal = [0, 0, lower + 0.33 * (upper - lower), 0, 0, 1]
+    sections = []
+    for plane in (section, horizontal):
+        result = slice_volume(source, plane, triangulate=True)
+        for axis, (low, high) in enumerate(np.asarray(bounds).reshape(3, 2)):
+            if abs(plane[3 + axis]) == 1:
+                continue
+            normal = np.eye(3)[axis]
+            result = plane_clip(result, normal * low, -normal)
+            result = plane_clip(result, normal * high, normal)
+        sections.append(result)
+    group = simple.GroupDatasets(Input=sections)
+    return weld(group, 0), horizontal
+
+
 def render(args):
     simple._DisableFirstRenderCameraReset()
     source = simple.XMLUnstructuredGridReader(FileName=[str(args.input.resolve())])
     source.UpdatePipeline()
-    if args.annulus_copies:
-        sector_cells = source.GetDataInformation().GetNumberOfCells()
-        sectors = simple.AngularPeriodicFilter(Input=source)
-        sectors.Axis = "Axis Z"
-        sectors.IterationMode = "Manual"
-        sectors.NumberOfPeriods = args.annulus_copies
-        sectors.RotationAngle = 360 / args.annulus_copies
-        sectors.ComputeRotationsOnTheFly = 0
-        source = simple.MergeBlocks(Input=sectors)
-        source.MergePoints = 0
-        source.UpdatePipeline()
-        if source.GetDataInformation().GetNumberOfCells() != sector_cells * args.annulus_copies:
-            raise ValueError("the periodic reconstruction did not produce the expected cell count")
+    original = source
+    if args.annulus_copies or args.reflect_y:
+        source = reconstruct(source, args)
     volume = servermanager.Fetch(source)
     if volume.GetNumberOfCells() == 0:
         raise ValueError(f"{args.input} contains no cells")
+    if args.surface_faces is not None:
+        surface = vtkDataSetSurfaceFilter()
+        surface.SetInputData(volume)
+        surface.Update()
+        actual = surface.GetOutput().GetNumberOfCells()
+        if actual != args.surface_faces:
+            raise ValueError(
+                f"reconstructed surface has {actual} faces, expected {args.surface_faces}"
+            )
 
-    visible = source
+    direction = args.view or (
+        (1, -1, 1) if args.isometric else args.slice[3:] if args.slice else (1, -1.5, 1.15)
+    )
+    wall = wall_surface(args) if args.wall else None
+    visible = wall if wall and not args.field else source
+    section = args.slice or args.cutaway
+    camera_bounds = args.frame or isometric_frame(volume.GetBounds(), wall, section)
+    cross_section = None
     if args.slice:
-        origin, normal = np.asarray(args.slice).reshape(2, 3)
-        visible = simple.Slice(Input=source)
-        visible.SliceType.Origin = origin.tolist()
-        visible.SliceType.Normal = unit(normal).tolist()
-        if not args.field:
-            visible.Triangulatetheslice = 0
-        visible.UpdatePipeline()
+        if wall:
+            visible, cross_section = body_sections(source, wall, args.slice, camera_bounds)
+        else:
+            visible = slice_volume(source, args.slice, triangulate=bool(args.field))
+    if args.cutaway:
+        origin, normal = np.asarray(args.cutaway).reshape(2, 3)
+        normal = unit(normal)
+        if normal @ direction < 0:
+            normal = -normal
+        visible = plane_clip(source, origin, normal)
     info = visible.GetDataInformation()
     if info.GetNumberOfCells() == 0:
         raise ValueError("the slice does not intersect the mesh")
@@ -170,14 +299,24 @@ def render(args):
     layout.SetSize(*VIEW_SIZE)
     view.UseColorPaletteForBackground = 0
     view.BackgroundColorMode = "Single Color"
-    background = WARM_GRAY if args.field else (1, 1, 1)
+    background = WARM_GRAY if args.field and not args.isometric else (1, 1, 1)
     view.Background = background
     view.OrientationAxesVisibility = 0
     display = simple.Show(visible, view)
     display.Ambient = 1
     display.Diffuse = 0
-    direction = args.view or (args.slice[3:] if args.slice else (1, -1.5, 1.15))
-    view_width = frame(view, args.frame or info.GetBounds(), direction, args.up)
+    if wall and args.field:
+        context = simple.Show(wall, view)
+        context.SetScalarColoring(None, servermanager.GetAssociationFromString("POINTS"))
+        context.DiffuseColor = [0.71, 0.77, 0.82]
+        context.Ambient = 0.35
+        context.Diffuse = 0.65
+    bounds = camera_bounds if args.isometric else args.frame or info.GetBounds()
+    points = None
+    if args.isometric and not args.frame and not (wall and section) and not args.slice:
+        geometry = servermanager.Fetch(wall) if wall else volume
+        points = vtk_to_numpy(geometry.GetPoints().GetData())
+    view_width = frame(view, bounds, direction, args.up, points)
 
     stats = None
     if args.field:
@@ -186,8 +325,14 @@ def render(args):
         if not len(values) or not np.isfinite(values).all():
             raise ValueError("visible field values must be finite and nonempty")
         limits = [float(values.min()), float(values.max())]
-        low, high = args.range or limits
-        if args.range is None and low == high:
+        low, high = limits
+        if args.volume_range:
+            original_volume = volume if original is source else servermanager.Fetch(original)
+            all_values = field_values(original_volume, args.association, args.field)
+            low, high = float(all_values.min()), float(all_values.max())
+        if args.range:
+            low, high = args.range
+        elif low == high:
             padding = max(abs(low), 1.0) * 0.01
             low, high = low - padding, high + padding
         if not np.isfinite([low, high]).all() or low >= high:
@@ -221,11 +366,23 @@ def render(args):
         display.DiffuseColor = [0.84, 0.89, 0.93]
         display.AmbientColor = display.DiffuseColor
         display.EdgeColor = [0.19, 0.26, 0.31]
+        if args.isometric:
+            display.Ambient = 0.35
+            display.Diffuse = 0.65
+            display.EdgeColor = [0.36, 0.44, 0.52]
 
     # A beam axis is a line grid, which is invisible in print at the default one-pixel width.
     if volume.GetCell(0).GetCellDimension() == 1:
         display.RenderLinesAsTubes = 1
         display.LineWidth = 24
+        if not args.field:
+            display.LineWidth = 5
+            nodes = simple.Show(simple.ExtractSurface(Input=source), view)
+            nodes.Representation = "Points"
+            nodes.PointSize = 11
+            nodes.RenderPointsAsSpheres = 1
+            nodes.SetScalarColoring(None, servermanager.GetAssociationFromString("POINTS"))
+            nodes.DiffuseColor = [0.19, 0.26, 0.31]
 
     # Sample before creating the output, so a rejected line leaves no directory behind.
     rows, profile_info = sample_profile(volume, args) if args.line else (None, None)
@@ -239,12 +396,15 @@ def render(args):
     simple.SaveScreenshot(
         str(args.output / "scene.png"),
         view,
-        ImageResolution=[dimension * 4 for dimension in VIEW_SIZE],
+        ImageResolution=[dimension * (2 if args.isometric else 4) for dimension in VIEW_SIZE],
     )
     simple.SaveState(str(args.output / "scene.pvsm"))
     return {
         "input": str(args.input.resolve()),
         **({"annulus_copies": args.annulus_copies} if args.annulus_copies else {}),
+        **({"rotation_axis": args.rotation_axis} if args.annulus_copies else {}),
+        **({"reflection_plane": "y=0"} if args.reflect_y else {}),
+        **({"wall": str(args.wall.resolve())} if args.wall else {}),
         "length_unit": args.length_unit,
         "field": stats,
         "versions": {
@@ -255,12 +415,15 @@ def render(args):
             "points": volume.GetNumberOfPoints(),
             "cells": volume.GetNumberOfCells(),
             "bounds": list(volume.GetBounds()),
+            **({"surface_faces": args.surface_faces} if args.surface_faces is not None else {}),
         },
         "view": {
             "width": view_width,
             "direction": list(direction),
             "up": list(view.CameraViewUp),
             "slice": args.slice,
+            "cross_section": cross_section,
+            "cutaway": args.cutaway,
             "frame": args.frame,
             "background": background,
         },
@@ -275,7 +438,15 @@ def main():
     parser.add_argument("--field", help="VTU array name; omit for a mesh plot")
     parser.add_argument("--association", choices=("POINTS", "CELLS"), default="POINTS")
     parser.add_argument(
-        "--annulus-copies", type=int, help="tile a cyclic sector about the z axis at the origin"
+        "--annulus-copies", type=int, help="tile a sector about an axis at the origin"
+    )
+    parser.add_argument("--rotation-axis", choices=("X", "Y", "Z"), default="Z")
+    parser.add_argument("--isometric", action="store_true", help="white-background isometric view")
+    parser.add_argument("--reflect-y", action="store_true", help="join a half model across y=0")
+    parser.add_argument("--surface-faces", type=int, help="expected reconstructed exterior faces")
+    parser.add_argument("--wall", type=Path, help="VTP file of physical walls to highlight")
+    parser.add_argument(
+        "--cutaway", type=float, nargs=6, metavar="N", help="cut plane origin and normal"
     )
     parser.add_argument("--label", help="field label including units")
     parser.add_argument("--length-unit", required=True, help="native coordinate unit, e.g. mm or m")
@@ -290,6 +461,9 @@ def main():
         help="camera bounds as xmin xmax ymin ymax zmin zmax in native units",
     )
     parser.add_argument("--range", type=float, nargs=2, metavar=("MIN", "MAX"))
+    parser.add_argument(
+        "--volume-range", action="store_true", help="color by the original volume range"
+    )
     parser.add_argument("--line", type=float, nargs=6, metavar="N", help="profile start and end")
     parser.add_argument("--samples", type=int, default=401)
     args = parser.parse_args()
@@ -297,8 +471,14 @@ def main():
         parser.error("input must be an existing VTU file")
     if args.annulus_copies is not None and args.annulus_copies < 2:
         parser.error("--annulus-copies must be at least two")
-    if (args.line or args.range or args.label) and not args.field:
-        parser.error("--line, --range and --label require --field")
+    if args.annulus_copies and args.reflect_y or args.slice and args.cutaway:
+        parser.error("choose one reconstruction and one section type")
+    if args.surface_faces is not None and not (args.annulus_copies or args.reflect_y):
+        parser.error("--surface-faces requires a reconstructed domain")
+    if args.wall and (not args.wall.is_file() or not args.isometric or args.cutaway):
+        parser.error("--wall requires an existing VTP file and an isometric view without a cutaway")
+    if (args.line or args.range or args.volume_range or args.label) and not args.field:
+        parser.error("--line, --range, --volume-range and --label require --field")
     if args.frame:
         low, high = np.asarray(args.frame).reshape(3, 2).T
         if not np.isfinite(args.frame).all() or (low > high).any() or not (low < high).any():

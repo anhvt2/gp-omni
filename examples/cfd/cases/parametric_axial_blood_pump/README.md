@@ -9,6 +9,16 @@ hub ratio and rotor speed change the measured blade-wall shear while maintaining
 
 ## Mesh and results
 
+| Domain | Mesh | Saved OpenFOAM field |
+| --- | --- | --- |
+| Reconstructed full domain | [![Isometric full-domain mesh for Miniature axial blood pump](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Miniature axial blood pump](solution_3d.png)](solution_3d.png) |
+| Solved periodic passage | [![Isometric mesh of the solved periodic passage for Miniature axial blood pump](computational_mesh_3d.png)](computational_mesh_3d.png) | [![Speed \|U\| (m/s) in the solved periodic passage for Miniature axial blood pump](computational_solution_3d.png)](computational_solution_3d.png) |
+
+The full domain uses 5 rotated copies of the solved passage. The gallery joins the matching faces across each seam.
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial parametric_axial_blood_pump mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
@@ -25,8 +35,8 @@ failed quality checks. The measured flow imbalance was 0.01%.
 ![Full-annulus solved field for parametric_axial_blood_pump](annulus.png)
 
 The transverse section at `z = 0.0096 m` shows 5 rotational copies of the solved
-passage. The editable `figures/annulus/scene.pvsm` contains the full 3D reconstruction.
-Move the slice or show the merged volume in ParaView to inspect another location.
+passage. Open `figures/solution_3d/scene.pvsm` in ParaView to inspect the joined volume
+or move the cutaway to another location.
 
 ## Boundary conditions
 
@@ -62,7 +72,8 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py parametric_axial_blood_pump
 ```
 
-The workflow writes to `runs/cfd_gallery/parametric_axial_blood_pump/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
-field association, color range, camera, and source run. See the
+The workflow writes to `runs/cfd_gallery/parametric_axial_blood_pump/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. The `computational_*_3d` directories contain the
+original solved domain. Each `figure.json` records the saved time, field association,
+color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.
