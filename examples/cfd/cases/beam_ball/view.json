@@ -39,5 +39,6 @@
       0,
       45
     ]
-  }
+  },
+  "isometric": {"show_body": true}
 }

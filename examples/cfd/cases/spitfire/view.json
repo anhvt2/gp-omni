@@ -39,5 +39,6 @@
       0,
       86
     ]
-  }
+  },
+  "isometric": {"show_body": true, "section": [0, 0.01, 0, 0, -1, 0]}
 }

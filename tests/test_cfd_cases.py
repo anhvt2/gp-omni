@@ -45,6 +45,12 @@ def test_annulus_uses_the_pitch_of_the_saved_mesh(blades, tmp_path):
     assert annulus_copies(tmp_path / "constant/polyMesh") == blades
 
 
+def test_axisymmetric_reconstruction_uses_the_saved_wedge_angle(tmp_path):
+    case = CASES["hydraulic_valve"]
+    case.build(tmp_path, case.reference_design(), SMOKE)
+    assert annulus_copies(tmp_path / "constant/polyMesh", wedge=True) == 72
+
+
 def test_rushton_blades_stay_inside_the_impeller(tmp_path):
     case = CASES["rushton_impeller"]
     design = case.reference_design()

@@ -20,5 +20,6 @@
     ],
     "field": "U"
   },
-  "annulus": {"slice": [0, 0, 0.1334, 0, 0, 1]}
+  "annulus": {"slice": [0, 0, 0.1334, 0, 0, 1]},
+  "isometric": {"rotor_patches": ["blade_rotor", "hub_rotor"]}
 }

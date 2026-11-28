@@ -5,6 +5,7 @@ import gzip
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from argparse import ArgumentParser
@@ -12,7 +13,7 @@ from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from periodic import annulus_copies
+from periodic import annulus_copies, boundary_patches
 
 CFD = Path(__file__).resolve().parent
 REPOSITORY = CFD.parents[1]
@@ -111,12 +112,14 @@ def field_label(case, time, field):
     return FIELD_LABELS[key]
 
 
-def render_view(base, runs, stage, time, record, view, pvpython, *, name=None):
+def render_view(base, runs, stage, time, record, view, pvpython, *, name=None, wall=None):
     case = base / stage
     name = name or stage
     output = base / "figures" / name
     field = view.get("field")
     recipe = {"time": time, "view": view, "record": record}
+    if wall:
+        recipe["wall"] = str(wall)
     if output.exists():
         metadata = read_json(output / "figure.json")
         if field and (metadata.get("field") or {}).get("colormap") != "Fast":
@@ -144,13 +147,22 @@ def render_view(base, runs, stage, time, record, view, pvpython, *, name=None):
         ]
         if field:
             command += ["--field", field, "--label", label]
-        for option in ("slice", "frame", "view", "up", "line", "range"):
+        for option in ("slice", "cutaway", "frame", "view", "up", "line", "range"):
             if option in view:
                 command += [f"--{option}", *(str(value) for value in view[option])]
         if "association" in view:
             command += ["--association", view["association"]]
         if "annulus_copies" in view:
             command += ["--annulus-copies", str(view["annulus_copies"])]
+        if "rotation_axis" in view:
+            command += ["--rotation-axis", view["rotation_axis"]]
+        if "surface_faces" in view:
+            command += ["--surface-faces", str(view["surface_faces"])]
+        for flag in ("isometric", "reflect_y", "volume_range"):
+            if view.get(flag):
+                command.append(f"--{flag.replace('_', '-')}")
+        if wall:
+            command += ["--wall", wall]
         run(command, base / f"{name}-render.log")
         run(
             [sys.executable, POST / "publication.py", draft, "--preview"],
@@ -190,6 +202,118 @@ def export_volume(case, runs, stage, time, field):
         raise ValueError(f"expected one exported internal mesh in {vtk}")
     receipt.write_text(json.dumps(selection) + "\n")
     return files[0]
+
+
+def export_walls(base, runs, patches):
+    case = base / "mesh"
+    vtk = case / "galleryWalls"
+    receipt = vtk / ".export.json"
+    files = list(vtk.rglob("*.vtp"))
+    if len(files) == 1 and receipt.is_file() and read_json(receipt) == patches:
+        return files[0]
+    run(
+        [
+            FOAM,
+            "foamToVTK",
+            "-case",
+            container_path(case, runs),
+            "-time",
+            "0",
+            "-name",
+            vtk.name,
+            "-overwrite",
+            "-no-internal",
+            "-no-lagrangian",
+            "-no-fields",
+            "-one-boundary",
+            "-patches",
+            f"({' '.join(patches)})",
+        ],
+        base / "wall-vtk.log",
+    )
+    files = list(vtk.rglob("*.vtp"))
+    if len(files) != 1:
+        raise ValueError(f"expected one exported wall mesh in {vtk}")
+    receipt.write_text(json.dumps(patches) + "\n")
+    return files[0]
+
+
+def isometric_views(base, recipe, runs):
+    poly_mesh = base / "mesh/constant/polyMesh"
+    patches = boundary_patches(poly_mesh)
+    types = {name: info["type"][0] for name, info in patches.items()}
+    if "empty" in types.values():
+        return []
+    if "wedge" in types.values():
+        full = {"annulus_copies": annulus_copies(poly_mesh, wedge=True), "rotation_axis": "X"}
+        seams = {"wedge_back", "wedge_front"}
+    elif "periodic_a" in types:
+        full = {"annulus_copies": annulus_copies(poly_mesh)}
+        seams = {"periodic_a", "periodic_b"}
+    elif types.get("left") in ("symmetry", "symmetryPlane"):
+        full = {"reflect_y": True}
+        seams = {"left"}
+    else:
+        full = {}
+    if full:
+        full["surface_faces"] = full.get("annulus_copies", 2) * sum(
+            int(info["nFaces"][0]) for name, info in patches.items() if name not in seams
+        )
+
+    config = recipe.get("isometric", {})
+    wall = None
+    if config.get("show_body"):
+        names = sorted(name for name, kind in types.items() if kind == "wall" and name != "ground")
+        if not names:
+            raise ValueError(f"{poly_mesh}: no body wall patches")
+        wall = export_walls(base, runs, names)
+
+    mesh = {"isometric": True}
+    if wall:
+        mesh["view"] = [-1, -1, 1]
+    mesh.update({key: config[key] for key in ("view", "up") if key in config})
+    reference = recipe["reference"]
+    field = mesh | {
+        key: reference[key] for key in ("field", "association", "range") if key in reference
+    }
+    section = config.get("section", reference["slice"])
+    if wall:
+        field["slice"] = section
+    else:
+        field["cutaway"] = recipe.get("annulus", {}).get("slice", section)
+    if full and "range" not in field:
+        field["volume_range"] = True
+
+    views = [
+        ("mesh_3d", "mesh", mesh | full, wall),
+        ("solution_3d", "reference", field | full, wall),
+    ]
+    if full:
+        if wall:
+            mesh = mesh | {"view": [-1, 1, 1]}
+            field = field | {"view": mesh["view"]}
+        # The original passage or wedge is thin. Keep its full solid extent visible.
+        field.pop("cutaway", None)
+        views += [
+            ("computational_mesh_3d", "mesh", mesh, wall),
+            ("computational_solution_3d", "reference", field, wall),
+        ]
+    if names := config.get("rotor_patches"):
+        if any(types.get(name) != "wall" for name in names):
+            raise ValueError(f"{poly_mesh}: expected rotor walls {names}")
+        rotor = export_walls(base, runs, names)
+        views.append(("rotor_mesh_3d", "mesh", mesh | full, rotor))
+    return views
+
+
+def publish_isometric(base, case_id, views):
+    directory = CFD / "cases" / case_id
+    with TemporaryDirectory(prefix=".isometric-", dir=directory) as temporary:
+        for name, *_ in views:
+            draft = Path(temporary) / f"{name}.png"
+            shutil.copyfile(base / "figures" / name / "preview.png", draft)
+        for draft in Path(temporary).iterdir():
+            draft.replace(directory / draft.name)
 
 
 def plot_probes(case, output, label):
@@ -234,13 +358,24 @@ def plot_probes(case, output, label):
     plt.close(fig)
 
 
-def prepare_gallery(case_id, base, runs, recipe, pvpython):
+def prepare_gallery(case_id, base, runs, recipe, pvpython, *, isometric_only=False, publish=False):
     mesh = openfoam_case(case_id, base, runs, "mesh")
     reference = openfoam_case(case_id, base, runs, "reference")
     if mesh["design"] != reference["design"] or mesh["mesh"] != reference["mesh"]:
         raise ValueError("mesh and reference records use different designs or mesh checks")
-    render_view(base, runs, "mesh", "0", mesh, recipe["mesh"], pvpython)
     time = saved_time(base / "reference")
+    views = isometric_views(base, recipe, runs)
+    for name, stage, view, wall in views:
+        if stage == "mesh":
+            render_view(base, runs, stage, "0", mesh, view, pvpython, name=name, wall=wall)
+        else:
+            render_view(base, runs, stage, time, reference, view, pvpython, name=name, wall=wall)
+    if publish and views:
+        publish_isometric(base, case_id, views)
+    if isometric_only:
+        return time
+
+    render_view(base, runs, "mesh", "0", mesh, recipe["mesh"], pvpython)
     render_view(base, runs, "reference", time, reference, recipe["reference"], pvpython)
     if "annulus" in recipe:
         copies = annulus_copies(base / "reference/constant/polyMesh")
@@ -264,6 +399,10 @@ def main():
     parser.add_argument("case", help="registered CFD case ID")
     parser.add_argument("--output", type=Path, help="case directory under CFD_RUNS (default: runs)")
     parser.add_argument("--pvpython", default="pvpython", help="ParaView Python executable")
+    parser.add_argument("--isometric-only", action="store_true", help="skip the original sections")
+    parser.add_argument(
+        "--publish", action="store_true", help="copy isometric PNGs to the case README directory"
+    )
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9_]+", args.case):
         parser.error("invalid case ID")
@@ -284,7 +423,15 @@ def main():
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError as error:
                 raise RuntimeError(f"another gallery run is using {base}") from error
-            time = prepare_gallery(args.case, base, runs, recipe, args.pvpython)
+            time = prepare_gallery(
+                args.case,
+                base,
+                runs,
+                recipe,
+                args.pvpython,
+                isometric_only=args.isometric_only,
+                publish=args.publish,
+            )
     except (OSError, RuntimeError, ValueError) as error:
         parser.exit(1, f"{args.case}: {error}\n")
 
