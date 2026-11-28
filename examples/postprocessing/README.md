@@ -8,10 +8,13 @@ color legend. Sampled profiles are saved as CSV and as vector PDF and SVG.
 Run from the repository root. `pvpython` must be able to render off-screen. ParaView
 builds that use GLX still need an accessible X display, such as an existing display
 or one provided by Xvfb. On Ubuntu 22.04 the packaged ParaView 5.10 worked with
-`DISPLAY=:0 PYTHONPATH=/usr/lib/python3/dist-packages`. Use a separate Python interpreter
+`DISPLAY=:0 PYTHONPATH=/usr/lib/python3/dist-packages` set for `pvpython`. Use a separate Python interpreter
 with Matplotlib installed for `publication.py` if the ParaView interpreter lacks it.
 For example, use `uv run --no-project --with matplotlib python` in place of `python3`.
 [ParaView scripting and export documentation](https://docs.paraview.org/en/v5.10.0/UsersGuide/savingResults.html)
+
+The [FEM gallery](../fem/README.md#mesh-and-solution-gallery) builds the reference mesh,
+solves the model and writes both views in one command.
 
 ## Heat sink (FEM)
 

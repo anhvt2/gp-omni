@@ -72,9 +72,9 @@ Pareto search, and cost-aware fidelity selection need a custom acquisition and w
 Connect the loop to a finite element or flow solver. Select an example to see its model and
 how to reproduce it.
 
-| [Pin-fin heat sink](examples/postprocessing/README.md#heat-sink-fem) | [Pipe bend](examples/cfd/cases/pipe/README.md) | [Ducted axial fan](examples/cfd/cases/axial_fan/README.md) |
+| [Pin-fin heat sink](examples/fem/cases/heat_sink/README.md) | [Pipe bend](examples/cfd/cases/pipe/README.md) | [Ducted axial fan](examples/cfd/cases/axial_fan/README.md) |
 | :---: | :---: | :---: |
-| ![Temperature rise in kelvins across the base and fins of a heat sink](examples/assets/heat_sink_temperature.png) | ![Isometric flow speed cutaway of a 180-degree pipe bend](examples/cfd/cases/pipe/solution_3d.png) | ![Isometric flow speed across a full annulus reconstructed from one fan passage](examples/cfd/cases/axial_fan/solution_3d.png) |
+| ![Temperature rise in kelvins across the base and fins of a heat sink](examples/fem/cases/heat_sink/solution_3d.png) | ![Isometric flow speed cutaway of a 180-degree pipe bend](examples/cfd/cases/pipe/solution_3d.png) | ![Isometric flow speed across a full annulus reconstructed from one fan passage](examples/cfd/cases/axial_fan/solution_3d.png) |
 | FEM · temperature rise | CFD · flow speed | CFD · flow speed |
 
 | [Pump impeller and casing](examples/cfd/cases/centrifugal_pump_optimization/README.md) | [Ahmed reference car body](examples/cfd/cases/ahmed_body/README.md) | [Cyclone separator](examples/cfd/cases/cyclone_separator/README.md) |

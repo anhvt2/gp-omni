@@ -7,25 +7,24 @@ example to see its reference design and how to reproduce the mesh, solve, or opt
 
 [FEM setup and run commands](fem/README.md)
 
-The FEM previews show undeformed reference geometry, except for the heat sink's solved
-temperature rise, which uses an assumed convection coefficient, and the cantilever's
-deflection profile for a 60 mm root and 45 mm tip design.
+The FEM previews show solution fields on the undeformed reference geometry. Each
+case page includes the actual solver mesh and reproduction commands.
 
-| [Drone motor arm](fem/drone_arm.py) | [Gusseted L bracket](fem/l_bracket.py) | [Pin-fin heat sink](postprocessing/README.md#heat-sink-fem) |
+| [Drone motor arm](fem/cases/drone_arm/README.md) | [Gusseted L bracket](fem/cases/l_bracket/README.md) | [Pin-fin heat sink](fem/cases/heat_sink/README.md) |
 | --- | --- | --- |
-| ![Hollow tapered motor arm with lightening holes](assets/drone_arm.png) | ![L bracket with its reinforcing gusset](assets/l_bracket.png) | ![Temperature rise in kelvins across the base and fins](assets/heat_sink_temperature.png) |
+| ![Side-impact von Mises stress (MPa)](fem/cases/drone_arm/solution_3d.png) | ![Tip-load von Mises stress (MPa)](fem/cases/l_bracket/solution_3d.png) | ![Temperature rise (K)](fem/cases/heat_sink/solution_3d.png) |
 
-| [Stiffened panel](fem/stiffened_panel.py) | [Connecting rod](fem/connecting_rod.py) | [Lifting lug](fem/lifting_lug.py) |
+| [Stiffened panel](fem/cases/stiffened_panel/README.md) | [Connecting rod](fem/cases/connecting_rod/README.md) | [Lifting lug](fem/cases/lifting_lug/README.md) |
 | --- | --- | --- |
-| ![Plate with three longitudinal ribs and one cross rib](assets/stiffened_panel.png) | ![Connecting rod with pin bores at both ends](assets/connecting_rod.png) | ![Lifting lug with a circular pin hole](assets/lifting_lug.png) |
+| ![Pressure-load displacement (mm)](fem/cases/stiffened_panel/solution_3d.png) | ![Tension-load von Mises stress (MPa)](fem/cases/connecting_rod/solution_3d.png) | ![Bearing-load von Mises stress (MPa)](fem/cases/lifting_lug/solution_3d.png) |
 
-| [Pressure vessel nozzle](fem/pressure_nozzle.py) | [Flexure hinge](fem/flexure_hinge.py) | [Liquid cold plate](fem/cold_plate.py) |
+| [Pressure vessel nozzle](fem/cases/pressure_nozzle/README.md) | [Flexure hinge](fem/cases/flexure_hinge/README.md) | [Liquid cold plate](fem/cases/cold_plate/README.md) |
 | --- | --- | --- |
-| ![Symmetry-reduced vessel shell and nozzle](assets/pressure_nozzle.png) | ![Flexure hinge with a narrowed section](assets/flexure_hinge.png) | ![Cold plate reference geometry](assets/cold_plate.png) |
+| ![Pressure-load von Mises stress (MPa)](fem/cases/pressure_nozzle/solution_3d.png) | ![Bending von Mises stress (MPa)](fem/cases/flexure_hinge/solution_3d.png) | ![Temperature rise (K)](fem/cases/cold_plate/solution_3d.png) |
 
-| [Lattice beam](fem/lattice_beam.py) | [Tapered aluminum cantilever](fem/README.md#tapered-aluminum-cantilever) |
+| [Lattice beam](fem/cases/lattice_beam/README.md) | [Tapered aluminum cantilever](fem/cases/cantilever/README.md) |
 | --- | --- |
-| ![Beam with diagonal lattice struts](assets/lattice_beam.png) | ![Downward deflection along the 600 mm span under a 1 kN tip load](assets/cantilever_deflection.png) |
+| ![Tip-load displacement (mm)](fem/cases/lattice_beam/solution_3d.png) | ![Downward deflection along the 600 mm span under a 1 kN tip load](fem/cases/cantilever/profile.png) |
 
 ## Computational fluid dynamics
 

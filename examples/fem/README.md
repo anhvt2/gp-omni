@@ -27,20 +27,21 @@ optimizer's database in `bo/`, and `summary.json`.
 
 ## Cases
 
-All cases minimize one objective subject to limits.
+Each case page shows its reference mesh, saved solution field, loads, and design limits.
 
 | Case | Variables | Minimize | Subject to |
 | --- | --- | --- | --- |
-| [drone_arm](drone_arm.py) | 5 | mass | tip deflection, side impact stress, first frequency |
-| [l_bracket](l_bracket.py) | 5 | mass | tip deflection, stress |
-| [heat_sink](heat_sink.py) | 4 | temperature rise | mass |
-| [stiffened_panel](stiffened_panel.py) | 4 | mass | first frequency, pressure deflection |
-| [connecting_rod](connecting_rod.py) | 6 | mass | stress, elongation, lateral deflection |
-| [lifting_lug](lifting_lug.py) | 4 | mass | stress, deflection |
-| [pressure_nozzle](pressure_nozzle.py) | 4 | mass | junction stress |
-| [flexure_hinge](flexure_hinge.py) | 4 | rotational stiffness | stress, axial and out-of-plane stiffness |
-| [cold_plate](cold_plate.py) | 5 | temperature rise | pressure drop, mass |
-| [lattice_beam](lattice_beam.py) | 4 | mass | tip deflection, stress, first frequency |
+| [drone_arm](cases/drone_arm/README.md) | 5 | mass | tip deflection, side impact stress, first frequency |
+| [l_bracket](cases/l_bracket/README.md) | 5 | mass | tip deflection, stress |
+| [heat_sink](cases/heat_sink/README.md) | 4 | temperature rise | mass |
+| [stiffened_panel](cases/stiffened_panel/README.md) | 4 | mass | first frequency, pressure deflection |
+| [connecting_rod](cases/connecting_rod/README.md) | 6 | mass | stress, elongation, lateral deflection |
+| [lifting_lug](cases/lifting_lug/README.md) | 4 | mass | stress, deflection |
+| [pressure_nozzle](cases/pressure_nozzle/README.md) | 4 | mass | junction stress |
+| [flexure_hinge](cases/flexure_hinge/README.md) | 4 | rotational stiffness | stress, axial and out-of-plane stiffness |
+| [cold_plate](cases/cold_plate/README.md) | 5 | temperature rise | pressure drop, mass |
+| [lattice_beam](cases/lattice_beam/README.md) | 4 | mass | tip deflection, stress, first frequency |
+| [cantilever](cases/cantilever/README.md) | 2 | mass | tip deflection |
 
 ## Example results
 
@@ -95,29 +96,34 @@ uv run --locked --group dev --with 'scikit-fem==12.0.2' --with 'gmsh==4.15.2' \
   pytest tests/test_fem_solvers.py tests/test_fem_cases.py tests/test_fem_campaign.py
 ```
 
-## Reference geometry gallery
+## Mesh and solution gallery
 
-These images use the reference dimensions from the current 3D problem definitions.
-They show undeformed surfaces. Each view has its own scale.
+The case pages show the reference finite element meshes and solved stress,
+displacement or temperature fields on the undeformed geometry. The 3D views use
+an isometric camera, a white background and the Fast colormap for solution fields.
+Mesh edges show the tetrahedral corner connectivity. Saved 3D fields use quadratic
+tetrahedra.
+The pressure nozzle includes the solved quarter and the full vessel segment
+reconstructed by reflection. The cantilever shows its one-dimensional beam mesh
+and deflection along the span.
 
-![FEM reference geometry overview](../assets/fem_reference_geometries.png)
+Run from the repository root. Use an off-screen-capable ParaView installation with
+`pvpython` on your path. Use `--pvpython` to select an executable or wrapper.
+See the [ParaView environment notes](../postprocessing/README.md).
 
-| Case | Reference geometry | Problem definition |
-| --- | --- | --- |
-| Drone motor arm | [Image](../assets/drone_arm.png) | [Source](drone_arm.py) |
-| Gusseted L bracket | [Image](../assets/l_bracket.png) | [Source](l_bracket.py) |
-| Pin-fin heat sink | [Image](../assets/heat_sink.png) | [Source](heat_sink.py) |
-| Stiffened panel | [Image](../assets/stiffened_panel.png) | [Source](stiffened_panel.py) |
-| Connecting rod | [Image](../assets/connecting_rod.png) | [Source](connecting_rod.py) |
-| Lifting lug | [Image](../assets/lifting_lug.png) | [Source](lifting_lug.py) |
-| Pressure vessel nozzle | [Image](../assets/pressure_nozzle.png) | [Source](pressure_nozzle.py) |
-| Flexure hinge | [Image](../assets/flexure_hinge.png) | [Source](flexure_hinge.py) |
-| Liquid cold plate | [Image](../assets/cold_plate.png) | [Source](cold_plate.py) |
-| Lattice beam | [Image](../assets/lattice_beam.png) | [Source](lattice_beam.py) |
+```bash
+mkdir -p runs
+uv venv --python 3.12 runs/.venv_engineering
+uv pip install --python runs/.venv_engineering/bin/python \
+  gmsh==4.15.2 scikit-fem==12.0.2 meshio==5.3.5 matplotlib
+runs/.venv_engineering/bin/python -m examples.fem.gallery drone_arm
+```
 
-The pressure nozzle image shows the symmetry-reduced domain used by its solver.
-Regenerate the images after changes to the reference geometry using the
-[rendering instructions](../assets/README.md).
+The gallery creates or reuses a reference mesh and solve under
+`runs/fem_gallery/<case>/`. Open `figures/mesh_3d/scene.pvsm` or
+`figures/solution_3d/scene.pvsm` in ParaView. Each `figure.json` records the
+reference design, selected field, and camera. Use `--publish` to copy the PNGs
+into the case page directory.
 
 ## Tapered aluminum cantilever
 
@@ -132,5 +138,4 @@ uv run --locked --with 'scikit-fem==12.0.2' python examples/fem/cantilever.py ru
 
 The script reports the best feasible dimensions, mass, and tip deflection. The run
 directory holds the optimization observations and feasibility flags.
-To view the deflection along the beam, follow the
-[cantilever VTK workflow](../postprocessing/README.md#cantilever-fem).
+The [cantilever case page](cases/cantilever/README.md) shows the reference beam mesh and deflection.
