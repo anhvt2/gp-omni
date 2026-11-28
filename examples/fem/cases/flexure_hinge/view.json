@@ -1,0 +1,5 @@
+{
+  "field": "moment_von_mises_mpa",
+  "label": "Bending von Mises stress (MPa)",
+  "association": "CELLS"
+}

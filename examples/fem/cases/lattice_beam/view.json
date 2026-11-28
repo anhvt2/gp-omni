@@ -1,0 +1,5 @@
+{
+  "field": "tip_load_displacement_mm",
+  "label": "Tip-load displacement (mm)",
+  "association": "POINTS"
+}

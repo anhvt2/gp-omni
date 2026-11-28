@@ -1,0 +1,18 @@
+{
+  "field": "downward_deflection_mm",
+  "label": "Downward deflection (mm)",
+  "association": "POINTS",
+  "view": [
+    0,
+    0,
+    1
+  ],
+  "line": [
+    0,
+    0,
+    0,
+    600,
+    0,
+    0
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "field": "tension_von_mises_mpa",
+  "label": "Tension-load von Mises stress (MPa)",
+  "association": "CELLS"
+}

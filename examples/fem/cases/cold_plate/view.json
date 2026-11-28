@@ -1,0 +1,5 @@
+{
+  "field": "temperature_rise_k",
+  "label": "Temperature rise (K)",
+  "association": "POINTS"
+}
