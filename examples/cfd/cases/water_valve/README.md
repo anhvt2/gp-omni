@@ -15,6 +15,13 @@ thickness and seat height change pressure loss and the force on the disc.
 
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+### Valve disc mesh
+
+[![Isometric view of the butterfly disc wall mesh](body_mesh_3d.png)](body_mesh_3d.png)
+
+The pipe hides the disc in the full-domain view. This close-up shows the `disc` patch from the
+OpenFOAM mesh.
+
 ### Diagnostic sections
 
 | Initial mesh with cell edges | Solved field |

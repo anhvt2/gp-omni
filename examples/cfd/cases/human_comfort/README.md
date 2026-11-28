@@ -15,6 +15,13 @@ upper exhaust. The design varies supply speed, temperature and vent height.
 
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+### Occupant and floor mesh
+
+[![Isometric view of the occupant and floor wall mesh](body_mesh_3d.png)](body_mesh_3d.png)
+
+The room walls hide the occupant in the full-domain view. This close-up shows the `floor` and
+`person` patches from the OpenFOAM mesh.
+
 ### Diagnostic sections
 
 | Initial mesh with cell edges | Solved field |

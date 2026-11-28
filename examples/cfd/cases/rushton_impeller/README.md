@@ -15,6 +15,13 @@ speed change shaft power while preserving the measured mixing speed.
 
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+### Impeller surface mesh
+
+[![Isometric view of the impeller and shaft wall mesh](rotor_mesh_3d.png)](rotor_mesh_3d.png)
+
+The vessel hides the impeller in the full-domain view. This close-up shows the `impeller` and
+`shaft` patches from the OpenFOAM mesh.
+
 ### Diagnostic sections
 
 | Initial mesh with cell edges | Solved field |

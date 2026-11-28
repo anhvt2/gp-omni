@@ -16,6 +16,13 @@ This archived example uses a structured axisymmetric mesh for a short compressib
 The full domain uses 72 revolved copies of the solved wedge. The gallery joins the matching faces across each seam.
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+### Bullet surface mesh
+
+[![Isometric view of the revolved bullet wall mesh](body_mesh_3d.png)](body_mesh_3d.png)
+
+The far-field boundary hides the bullet in the full-domain view. This close-up shows the
+`body` patch from the OpenFOAM mesh, revolved through 360°.
+
 ### Diagnostic sections
 
 | Initial mesh with cell edges | Solved field |
