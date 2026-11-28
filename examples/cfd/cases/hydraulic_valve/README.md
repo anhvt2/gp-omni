@@ -9,6 +9,16 @@ and seat radius change the flow restriction and force on the poppet.
 
 ## Mesh and results
 
+| Domain | Mesh | Saved OpenFOAM field |
+| --- | --- | --- |
+| Reconstructed full domain | [![Isometric full-domain mesh for Axisymmetric poppet valve](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Axisymmetric poppet valve](solution_3d.png)](solution_3d.png) |
+| Solved axisymmetric wedge | [![Isometric mesh of the solved axisymmetric wedge for Axisymmetric poppet valve](computational_mesh_3d.png)](computational_mesh_3d.png) | [![Speed \|U\| (m/s) in the solved axisymmetric wedge for Axisymmetric poppet valve](computational_solution_3d.png)](computational_solution_3d.png) |
+
+The full domain uses 72 revolved copies of the solved wedge. The gallery joins the matching faces across each seam.
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial hydraulic_valve mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
@@ -54,7 +64,8 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py hydraulic_valve
 ```
 
-The workflow writes to `runs/cfd_gallery/hydraulic_valve/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
-field association, color range, camera, and source run. See the
+The workflow writes to `runs/cfd_gallery/hydraulic_valve/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. The `computational_*_3d` directories contain the
+original solved domain. Each `figure.json` records the saved time, field association,
+color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

@@ -9,6 +9,14 @@ speed. Nose length, shape and yaw affect drag under a volume constraint.
 
 ## Mesh and results
 
+| Full 3D mesh | Saved OpenFOAM field |
+| --- | --- |
+| [![Isometric full-domain mesh for Train car nose shape and yaw](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Train car nose shape and yaw](solution_3d.png)](solution_3d.png) |
+
+The mesh view shows the body walls. The solution shows two sections of the near-body flow.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial train_aerodynamics mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
@@ -52,7 +60,7 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py train_aerodynamics
 ```
 
-The workflow writes to `runs/cfd_gallery/train_aerodynamics/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
+The workflow writes to `runs/cfd_gallery/train_aerodynamics/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
 field association, color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

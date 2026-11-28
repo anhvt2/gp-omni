@@ -9,6 +9,16 @@ slant, diffuser angle and trunk height vary under a body-volume constraint.
 
 ## Mesh and results
 
+| Domain | Mesh | Saved OpenFOAM field |
+| --- | --- | --- |
+| Reconstructed full domain | [![Isometric full-domain mesh for Simplified notchback sedan](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Simplified notchback sedan](solution_3d.png)](solution_3d.png) |
+| Solved symmetry half | [![Isometric mesh of the solved symmetry half for Simplified notchback sedan](computational_mesh_3d.png)](computational_mesh_3d.png) | [![Speed \|U\| (m/s) in the solved symmetry half for Simplified notchback sedan](computational_solution_3d.png)](computational_solution_3d.png) |
+
+The full domain reflects the solved half across `y = 0` and joins the two halves along that plane.
+The mesh view shows the body walls. The solution shows two sections of the near-body flow.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial drivaer mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
@@ -55,7 +65,8 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py drivaer
 ```
 
-The workflow writes to `runs/cfd_gallery/drivaer/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
-field association, color range, camera, and source run. See the
+The workflow writes to `runs/cfd_gallery/drivaer/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. The `computational_*_3d` directories contain the
+original solved domain. Each `figure.json` records the saved time, field association,
+color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.

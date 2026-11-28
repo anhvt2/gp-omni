@@ -9,6 +9,22 @@ is minimized within a thrust constraint at the prescribed axial inflow.
 
 ## Mesh and results
 
+| Domain | Mesh | Saved OpenFOAM field |
+| --- | --- | --- |
+| Reconstructed full domain | [![Isometric full-domain mesh for Two-blade drone propeller](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Two-blade drone propeller](solution_3d.png)](solution_3d.png) |
+| Solved periodic passage | [![Isometric mesh of the solved periodic passage for Two-blade drone propeller](computational_mesh_3d.png)](computational_mesh_3d.png) | [![Speed \|U\| (m/s) in the solved periodic passage for Two-blade drone propeller](computational_solution_3d.png)](computational_solution_3d.png) |
+
+The full domain uses 2 rotated copies of the solved passage. The gallery joins the matching faces across each seam.
+The full-domain solution uses a cutaway to expose the field inside the mesh.
+
+### Rotor surface mesh
+
+[![Isometric view of the reconstructed blade and hub wall mesh](rotor_mesh_3d.png)](rotor_mesh_3d.png)
+
+The rotor close-up shows the blade and hub patches exported from the OpenFOAM mesh.
+
+### Diagnostic sections
+
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial propeller_dji_9450 mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
@@ -25,8 +41,8 @@ failed quality checks. The measured flow imbalance was 0.00%.
 ![Full-annulus solved field for propeller_dji_9450](annulus.png)
 
 The transverse section at `z = 0.1334 m` shows 2 rotational copies of the solved
-passage. The editable `figures/annulus/scene.pvsm` contains the full 3D reconstruction.
-Move the slice or show the merged volume in ParaView to inspect another location.
+passage. Open `figures/solution_3d/scene.pvsm` in ParaView to inspect the joined volume
+or move the cutaway to another location.
 
 ## Boundary conditions
 
@@ -63,7 +79,8 @@ Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the reposi
 python3 examples/cfd/gallery.py propeller_dji_9450
 ```
 
-The workflow writes to `runs/cfd_gallery/propeller_dji_9450/`. Open `figures/mesh/scene.pvsm`
-or `figures/reference/scene.pvsm` in ParaView. Each `figure.json` records the saved time,
-field association, color range, camera, and source run. See the
+The workflow writes to `runs/cfd_gallery/propeller_dji_9450/`. Open `figures/mesh_3d/scene.pvsm`
+or `figures/solution_3d/scene.pvsm` in ParaView. The `computational_*_3d` directories contain the
+original solved domain. Each `figure.json` records the saved time, field association,
+color range, camera, and source run. See the
 [shared workflow](../../README.md#run-one-case) for individual mesh, solve, and optimization commands.
