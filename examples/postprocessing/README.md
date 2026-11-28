@@ -23,7 +23,7 @@ temperature rise in K on the undeformed solid. The line runs through the base at
 pvpython --force-offscreen-rendering examples/postprocessing/render.py \
   runs/heat_sink/solution.vtu runs/heat_sink_figures \
   --field temperature_rise_k --label 'Temperature rise (K)' --length-unit mm \
-  --line 1 20 1.5 39 20 1.5
+  --line 1 20 1.5 39 20 1.5 --isometric
 python3 examples/postprocessing/publication.py runs/heat_sink_figures
 ```
 
