@@ -74,7 +74,7 @@ how to reproduce it.
 
 | [Pin-fin heat sink](examples/postprocessing/README.md#heat-sink-fem) | [Pipe bend](examples/cfd/cases/pipe/README.md) | [Ducted axial fan](examples/cfd/cases/axial_fan/README.md) |
 | :---: | :---: | :---: |
-| ![Temperature rise in kelvins across the base and fins of a heat sink](examples/assets/heat_sink_temperature.png) | ![Flow speed through the mid-plane of a 180-degree pipe bend](examples/assets/pipe_bend_speed.png) | ![Flow speed across a full annulus reconstructed from one fan passage](examples/cfd/cases/axial_fan/annulus.png) |
+| ![Temperature rise in kelvins across the base and fins of a heat sink](examples/assets/heat_sink_temperature.png) | ![Isometric flow speed cutaway of a 180-degree pipe bend](examples/cfd/cases/pipe/solution_3d.png) | ![Isometric flow speed across a full annulus reconstructed from one fan passage](examples/cfd/cases/axial_fan/solution_3d.png) |
 | FEM · temperature rise | CFD · flow speed | CFD · flow speed |
 
 | [Pump impeller and casing](examples/cfd/cases/centrifugal_pump_optimization/README.md) | [Ahmed reference car body](examples/cfd/cases/ahmed_body/README.md) | [Cyclone separator](examples/cfd/cases/cyclone_separator/README.md) |
