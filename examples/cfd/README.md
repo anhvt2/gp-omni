@@ -114,7 +114,8 @@ sections through the nearby flow. Two-dimensional cases with `empty` patches use
 | --- | --- |
 | `mesh_3d`, `solution_3d` | Full-domain mesh and saved field |
 | `computational_mesh_3d`, `computational_solution_3d` | Original periodic passage, symmetry half, or axisymmetric wedge |
-| `rotor_mesh_3d` | Blade and hub wall mesh for open rotors |
+| `rotor_mesh_3d` | Wall mesh of an open or enclosed rotor |
+| `body_mesh_3d` | Wall mesh of a part that the surrounding domain hides |
 | `mesh`, `reference`, `annulus` | Diagnostic sections, including a transverse annulus section where applicable |
 
 For a periodic passage, the gallery reads the pitch from the paired mesh faces and

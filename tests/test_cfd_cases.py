@@ -1,5 +1,6 @@
 """Every CFD case builds its mesh and dictionaries without running a solver."""
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -9,8 +10,10 @@ import pytest
 
 pytest.importorskip("gmsh")
 foamlib = pytest.importorskip("foamlib")
-sys.path.insert(0, str(Path(__file__).parents[1] / "examples/cfd"))
+CFD = Path(__file__).parents[1] / "examples/cfd"
+sys.path.insert(0, str(CFD))
 
+import gallery
 from cases import CASES
 from foam.case import SMOKE
 from foam.passage import axial_channel, blade_row, build_mesh, machine
@@ -49,6 +52,32 @@ def test_axisymmetric_reconstruction_uses_the_saved_wedge_angle(tmp_path):
     case = CASES["hydraulic_valve"]
     case.build(tmp_path, case.reference_design(), SMOKE)
     assert annulus_copies(tmp_path / "constant/polyMesh", wedge=True) == 72
+
+
+@pytest.mark.parametrize(
+    "name, view, patches",
+    [
+        ("bullet_223", "body_mesh_3d", ["body"]),
+        ("human_comfort", "body_mesh_3d", ["floor", "person"]),
+        ("mechanical_siren", "rotor_mesh_3d", ["rotor_walls"]),
+        ("rushton_impeller", "rotor_mesh_3d", ["impeller", "shaft"]),
+        ("water_valve", "body_mesh_3d", ["disc"]),
+    ],
+)
+def test_enclosed_parts_get_their_own_surface_view(name, view, patches, tmp_path, monkeypatch):
+    CASES[name].build(tmp_path / "mesh", CASES[name].reference_design(), SMOKE)
+    if name == "water_valve":  # snappyHexMesh writes the boundary only when it runs
+        boundary = tmp_path / "mesh/constant/polyMesh/boundary"
+        boundary.parent.mkdir(parents=True, exist_ok=True)
+        boundary.write_text("disc { type wall; nFaces 1; }\n")
+    exported = []
+    monkeypatch.setattr(
+        gallery, "export_walls", lambda base, runs, names: exported.append(names) or base / "w.vtp"
+    )
+    recipe = json.loads((CFD / "cases" / name / "view.json").read_text())
+    views = {entry[0]: entry for entry in gallery.isometric_views(tmp_path, recipe, tmp_path)}
+    assert views[view][3] == tmp_path / "w.vtp"
+    assert exported == [patches]
 
 
 def test_rushton_blades_stay_inside_the_impeller(tmp_path):

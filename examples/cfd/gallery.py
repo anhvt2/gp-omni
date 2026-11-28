@@ -298,11 +298,13 @@ def isometric_views(base, recipe, runs):
             ("computational_mesh_3d", "mesh", mesh, wall),
             ("computational_solution_3d", "reference", field, wall),
         ]
-    if names := config.get("rotor_patches"):
-        if any(types.get(name) != "wall" for name in names):
-            raise ValueError(f"{poly_mesh}: expected rotor walls {names}")
-        rotor = export_walls(base, runs, names)
-        views.append(("rotor_mesh_3d", "mesh", mesh | full, rotor))
+    # Parts that the surrounding domain hides get a surface view of their own.
+    for part in ("rotor", "body"):
+        if names := config.get(f"{part}_patches"):
+            if any(types.get(name) != "wall" for name in names):
+                raise ValueError(f"{poly_mesh}: expected {part} walls {names}")
+            surface = export_walls(base, runs, names)
+            views.append((f"{part}_mesh_3d", "mesh", mesh | full, surface))
     return views
 
 

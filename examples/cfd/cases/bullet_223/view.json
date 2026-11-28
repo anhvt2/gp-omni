@@ -19,5 +19,6 @@
       1
     ],
     "field": "rho"
-  }
+  },
+  "isometric": {"body_patches": ["body"]}
 }

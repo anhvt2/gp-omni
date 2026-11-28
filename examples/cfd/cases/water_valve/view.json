@@ -35,5 +35,6 @@
       0
     ],
     "field": "U"
-  }
+  },
+  "isometric": {"body_patches": ["disc"]}
 }
