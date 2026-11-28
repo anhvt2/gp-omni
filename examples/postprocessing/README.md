@@ -101,6 +101,7 @@ python3 examples/postprocessing/publication.py runs/pipe_mesh_figures
 ## Figure settings and outputs
 
 - Field scenes use ParaView's **Fast** preset on its **Warm Gray** background.
+  Pass `--isometric` for an orthographic isometric camera and a white background.
   The publication legend uses the same Lab-interpolated colors and numeric range
   as the scene.
   [Kitware's colormap and background guidance](https://www.kitware.com/new-default-colormap-and-background-in-next-paraview-release/)
