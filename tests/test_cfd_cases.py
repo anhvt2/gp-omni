@@ -50,9 +50,7 @@ def test_rushton_blades_stay_inside_the_impeller(tmp_path):
     design = case.reference_design()
     case.build(tmp_path, design, SMOKE)
     mesh = tmp_path / "constant/polyMesh"
-    points = np.array(
-        [line.strip("()").split() for line in _entries(mesh / "points")], dtype=float
-    )
+    points = np.array([line.strip("()").split() for line in _entries(mesh / "points")], dtype=float)
     boundary = foamlib.FoamFile(mesh / "boundary").as_dict()
     patches = next(v for v in boundary.values() if isinstance(v, list))
     impeller = dict(patches)["impeller"]
