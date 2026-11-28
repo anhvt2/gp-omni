@@ -375,6 +375,14 @@ def render(args):
     if volume.GetCell(0).GetCellDimension() == 1:
         display.RenderLinesAsTubes = 1
         display.LineWidth = 24
+        if not args.field:
+            display.LineWidth = 5
+            nodes = simple.Show(simple.ExtractSurface(Input=source), view)
+            nodes.Representation = "Points"
+            nodes.PointSize = 11
+            nodes.RenderPointsAsSpheres = 1
+            nodes.SetScalarColoring(None, servermanager.GetAssociationFromString("POINTS"))
+            nodes.DiffuseColor = [0.19, 0.26, 0.31]
 
     # Sample before creating the output, so a rejected line leaves no directory behind.
     rows, profile_info = sample_profile(volume, args) if args.line else (None, None)
