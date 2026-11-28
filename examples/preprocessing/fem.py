@@ -110,6 +110,9 @@ def cantilever(args):
         "fields": {"point": ["downward_deflection_mm"], "cell": []},
     }
     args.output.mkdir(parents=True, exist_ok=False)
+    beam = basis.mesh
+    mesh_points = np.column_stack((1_000 * beam.p[0], np.zeros((beam.nvertices, 2))))
+    meshio.write_points_cells(args.output / "mesh.vtu", mesh_points, [("line", beam.t.T)])
     meshio.write_points_cells(
         args.output / "solution.vtu",
         points,
