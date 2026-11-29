@@ -17,6 +17,8 @@ inflow. The objective is shaft power with a thrust constraint.
 The full domain uses 3 rotated copies of the solved passage. The gallery joins the matching faces across each seam.
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+Speed colors use saved fluid-cell values, including the cells next to walls.
+
 ### Rotor surface mesh
 
 [![Isometric view of the reconstructed blade and hub wall mesh](rotor_mesh_3d.png)](rotor_mesh_3d.png)
@@ -29,7 +31,7 @@ The rotor close-up shows the blade and hub patches exported from the OpenFOAM me
 | --- | --- |
 | ![Initial propeller_optimization mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
 
-Initial mesh and solved field on the `x = 0.09 m` plane. The results show point data for `U` at
+Initial mesh and solved field on the `x = 0.09 m` plane. The results show cell data for `U` at
 iteration 200. The speed cut represents the wake under the imposed inflow. The verification
 report describes the operating assumption in place of static hover.
 
