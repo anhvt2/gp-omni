@@ -171,6 +171,23 @@ export fields. A mesh-only run retains its mesh.
 | `--cores N` | MPI processes per design |
 | `--timeout-s` | Wall time limit per design, 1,800 s by default |
 
+## Rotating machinery views
+
+The 3D solution shows the fluid domain. Where a case has a casing or shroud, the
+outer band is the outer boundary of that domain. Its colors show the plotted
+fluid quantity. The separate rotor surface mesh isolates the selected OpenFOAM
+wall patches so the blades and hub are visible.
+
+Steady moving-reference-frame cases that plot speed set `"association": "CELLS"`
+in `view.json`, so the gallery uses the saved fluid-cell values. Reloading a saved
+`noSlip` velocity field can assign zero speed to rotating wall faces in the VTK
+export. At the casing, the plotted cell value is the speed in the adjacent fluid.
+The common Fast scale still shows genuinely low values in blue. See the
+[axial turbine runtime check](cases/axial_turbine/README.md#mesh-and-results).
+
+The speed scales of the open propellers and the wind turbine start at zero, so
+their free stream does not take the low end of the scale.
+
 ## Optimization
 
 ```bash

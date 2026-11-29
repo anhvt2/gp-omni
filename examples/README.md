@@ -32,6 +32,7 @@ case page includes the actual solver mesh and reproduction commands.
 
 The CFD previews show saved fields from coarse reference runs. Each 3D case links to
 isometric mesh and solution views, including the full-domain reconstruction where applicable.
+Rotating machinery case pages also show the rotor surface mesh.
 
 ### Axial turbomachinery
 

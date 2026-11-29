@@ -15,6 +15,8 @@ exit width affect hydraulic efficiency under a head constraint.
 
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+See how to [read the rotating-machinery views](../../README.md#rotating-machinery-views).
+
 ### Rotor surface mesh
 
 [![Isometric mesh of the rotor blades and hub](rotor_mesh_3d.png)](rotor_mesh_3d.png)

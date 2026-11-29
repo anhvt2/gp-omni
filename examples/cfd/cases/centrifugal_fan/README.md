@@ -16,6 +16,7 @@ outlet width change efficiency at constrained pressure rise.
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
 Speed colors use saved fluid-cell values, including the cells next to walls.
+See how to [read the rotating-machinery views](../../README.md#rotating-machinery-views).
 
 ### Rotor surface mesh
 
