@@ -26,6 +26,13 @@ blade faces and zero on the shroud. Reloading the saved `noSlip` field for VTK e
 returned zero on the runner faces too. The plots therefore use the saved fluid-cell
 velocities, including on surfaces next to the walls.
 
+### Runner geometry
+
+[![Isometric mesh of the 26 runner blades and rotating hub band](rotor_mesh_3d.png)](rotor_mesh_3d.png)
+
+The mesh view isolates the `blade_rotor` and `hub_rotor` surfaces so the blade
+shape and spacing are visible.
+
 ### Diagnostic sections
 
 | Initial mesh with cell edges | Solved field |
