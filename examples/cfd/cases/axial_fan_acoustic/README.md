@@ -16,6 +16,12 @@ change the local pressure fluctuations under a pressure-rise constraint.
 The solved mesh spans the full turn, with coupled interfaces between its mesh regions.
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+### Rotor surface mesh
+
+[![Isometric mesh of the rotor blades and hub](rotor_mesh_3d.png)](rotor_mesh_3d.png)
+
+The view isolates the rotor surfaces at the initial mesh position.
+
 ### Diagnostic sections
 
 | Initial mesh with cell edges | Solved field |

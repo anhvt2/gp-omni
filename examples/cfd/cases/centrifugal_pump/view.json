@@ -35,5 +35,6 @@
       0.255
     ],
     "field": "p"
-  }
+  },
+  "isometric": {"rotor_patches": ["Wall_2"]}
 }

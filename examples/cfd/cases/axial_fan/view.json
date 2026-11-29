@@ -21,5 +21,6 @@
     "field": "U",
     "association": "CELLS"
   },
-  "annulus": {"slice": [0, 0, 0.14, 0, 0, 1]}
+  "annulus": {"slice": [0, 0, 0.14, 0, 0, 1]},
+  "isometric": {"rotor_patches": ["blade_rotor", "hub_rotor"]}
 }

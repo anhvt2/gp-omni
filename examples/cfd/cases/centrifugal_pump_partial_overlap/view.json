@@ -20,5 +20,6 @@
     ],
     "field": "p",
     "association": "CELLS"
-  }
+  },
+  "isometric": {"rotor_patches": ["blade_rotor", "hub_rotor"]}
 }
