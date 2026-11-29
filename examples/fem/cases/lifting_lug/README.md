@@ -5,6 +5,35 @@
 The welded base of the steel lug is fixed. A 40 kN inclined pin load is represented by
 cosine bearing traction over half of the hole.
 
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `thickness_mm` | Continuous | mm | 8 | 16 | 25 |
+| `outer_radius_mm` | Continuous | mm | 22 | 32 | 45 |
+| `hole_height_mm` | Continuous | mm | 50 | 65 | 90 |
+| `base_width_mm` | Continuous | mm | 50 | 80 | 110 |
+
+### Objective and constraints
+
+| Metric | Reference | Design limit |
+| --- | ---: | ---: |
+| **Mass (minimize)** | 0.73021 kg | — |
+| Design stress percentile | 150.5 MPa | ≤ 170 MPa |
+| Bearing deflection | 0.041774 mm | ≤ 0.05 mm |
+
+The reference design is feasible. A candidate is feasible if the solve succeeds
+and all listed limits are met. A failed solve or a violated limit is infeasible.
+
+### Mesh fidelity
+
+Gmsh targets a maximum tetrahedron edge length of 4.5 mm at `--mesh-scale 1.0`
+and 3.15 mm at `--mesh-scale 0.7`. Curvature sizing targets 24 elements
+per full circle at either scale. The solve uses quadratic tetrahedra.
+See the [mesh settings](../../README.md#mesh-fidelity) for the refinement command.
+
 ## Mesh and results
 
 | Reference mesh | Solved field |
@@ -13,21 +42,6 @@ cosine bearing traction over half of the hole.
 
 The reference mesh contains 7,141 tetrahedra. The plotted stresses are
 element averages. The design constraint uses a volume-weighted stress percentile.
-
-## Design and reference measurements
-
-| Variable | Lower | Reference | Upper |
-| --- | ---: | ---: | ---: |
-| `thickness_mm` | 8 | 16 | 25 |
-| `outer_radius_mm` | 22 | 32 | 45 |
-| `hole_height_mm` | 50 | 65 | 90 |
-| `base_width_mm` | 50 | 80 | 110 |
-
-| Metric | Reference | Design limit |
-| --- | ---: | ---: |
-| **Mass (minimize)** | 0.73021 kg | — |
-| Design stress percentile | 150.5 MPa | ≤ 170 MPa |
-| Bearing deflection | 0.041774 mm | ≤ 0.05 mm |
 
 ## Reproduce the views
 

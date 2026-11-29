@@ -1,10 +1,14 @@
-# Parametric 3D FEM design optimization
+# Finite element design cases
 
-Ten constrained design problems that run GP-Omni's batch Bayesian optimization against a
-three-dimensional finite element solver. Each case is one script in this folder with its
-own geometry, loads, bounds and limits. Meshing, solvers, the campaign runner and the
-command line are shared in [common](common/). Use [mesh preparation](../preprocessing/README.md#3d-fem)
-to solve a selected 3D design and export its fields for [ParaView](../postprocessing/README.md#heat-sink-fem).
+Browse all 11 FEM examples. Ten solve 3D structural or thermal problems on
+Gmsh meshes. The tapered cantilever uses a one-dimensional beam model with
+its own campaign command. Each case page gives the variable types and bounds,
+the objective, the feasibility limits, and the mesh settings. See the
+[illustrated gallery](../README.md#finite-element-analysis) for previews.
+
+Use [mesh preparation](../preprocessing/README.md#3d-fem) to solve a selected
+3D design and export its fields for [ParaView](../postprocessing/README.md#heat-sink-fem).
+The 3D cases share their meshing, solver, and campaign code in [common](common/).
 
 ## Run a case
 
@@ -19,11 +23,16 @@ fem examples/fem/drone_arm.py baseline                  # solve the reference de
 fem examples/fem/drone_arm.py optimize drone-arm-run    # new output directory
 ```
 
-A default campaign solves the reference design and 44 candidates (12 random, then 8
-batches of 4). `--initial`, `--batches`, `--batch-size`, `--seed`, `--timeout-s` and
-`--mesh-scale` (below 1 refines the mesh) change it. Each design runs in its own
-single-threaded process. The output directory holds one JSON file per design, the
-optimizer's database in `bo/`, and `summary.json`.
+A default 3D campaign solves the reference design and 44 candidates (12 random,
+then 8 batches of 4). Use `--initial`, `--batches`, `--batch-size`, `--seed`, and
+`--timeout-s` to adjust the campaign. Each design runs in its own single-threaded
+process. The output directory holds one JSON file per design, the optimizer's
+database in `bo/`, and `summary.json`.
+
+A feasible design solves successfully and meets every fixed metric limit on
+its case page. Equality at a limit is feasible. Designs that violate a limit
+or fail to solve are infeasible. The 3D case scripts reject input outside the
+inclusive variable bounds.
 
 ## Cases
 
@@ -86,14 +95,28 @@ constrained optimizer. These figures report the designs found within the stated 
 `tests/test_fem_solvers.py` compares the solvers with closed-form tension, Timoshenko
 deflection, beam frequencies and conduction. `tests/test_fem_cases.py` checks every case
 at its reference and bound corners, and `tests/test_fem_campaign.py` checks the campaign.
-Refining every element size to 0.7 of its default changes each reference metric by less
-than 2%. This was checked at the reference designs only. The tests need Gmsh and
-scikit-fem and are skipped without them, as in the current CI job.
+The tests use Gmsh and scikit-fem.
 
 ```bash
 uv run --locked --group dev --with 'scikit-fem==12.0.2' --with 'gmsh==4.15.2' \
   pytest tests/test_fem_solvers.py tests/test_fem_cases.py tests/test_fem_campaign.py
 ```
+
+## Mesh fidelity
+
+For the 3D cases, `--mesh-scale` is a positive multiplier for the global and any local
+Gmsh target lengths, with a default of 1.0. Values below 1.0 refine the mesh.
+Curvature sizing and the quadratic tetrahedral element formulation are held fixed.
+The documented reference comparison at scale 0.7 changed each measured metric by
+less than 2% for the ten 3D reference designs.
+
+```bash
+fem examples/fem/flexure_hinge.py baseline --mesh-scale 1.0
+fem examples/fem/flexure_hinge.py baseline --mesh-scale 0.7
+```
+
+Use the same scale for the reference and candidates within a campaign. The
+[cantilever](cases/cantilever/README.md#mesh-fidelity) uses its own beam element count.
 
 ## Mesh and solution gallery
 
