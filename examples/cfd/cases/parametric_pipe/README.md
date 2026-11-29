@@ -5,7 +5,41 @@
 Nine diameters along a fixed 180° bend vary the cross-section while the straight ends stay at
 100 mm. The target is total pressure loss at limited fluid volume.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `diameter_1_m` | Continuous | m | 0.085 | 0.1 | 0.12 |
+| `diameter_2_m` | Continuous | m | 0.085 | 0.1 | 0.12 |
+| `diameter_3_m` | Continuous | m | 0.085 | 0.1 | 0.12 |
+| `diameter_4_m` | Continuous | m | 0.085 | 0.1 | 0.12 |
+| `diameter_5_m` | Continuous | m | 0.085 | 0.1 | 0.12 |
+| `diameter_6_m` | Continuous | m | 0.085 | 0.1 | 0.12 |
+| `diameter_7_m` | Continuous | m | 0.085 | 0.1 | 0.12 |
+| `diameter_8_m` | Continuous | m | 0.085 | 0.1 | 0.12 |
+| `diameter_9_m` | Continuous | m | 0.085 | 0.1 | 0.12 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `pressure_loss_pa` | 627.181 Pa | — |
+| Constraint | `volume_m3` | 0.0155933 m³ | ≤ 0.0163729 m³ (5% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
 
 ## Mesh and results
 
@@ -39,28 +73,6 @@ The profile runs from `(0.19, 0, 0.25)` to `(0.31, 0, 0.25)` m.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `walls` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `diameter_1_m` | m | 0.085 | 0.1 | 0.12 |
-| `diameter_2_m` | m | 0.085 | 0.1 | 0.12 |
-| `diameter_3_m` | m | 0.085 | 0.1 | 0.12 |
-| `diameter_4_m` | m | 0.085 | 0.1 | 0.12 |
-| `diameter_5_m` | m | 0.085 | 0.1 | 0.12 |
-| `diameter_6_m` | m | 0.085 | 0.1 | 0.12 |
-| `diameter_7_m` | m | 0.085 | 0.1 | 0.12 |
-| `diameter_8_m` | m | 0.085 | 0.1 | 0.12 |
-| `diameter_9_m` | m | 0.085 | 0.1 | 0.12 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `pressure_loss_pa` | 627.181 Pa | — |
-| Constraint | `volume_m3` | 0.0155933 m³ | ≤ 0.0163729 m³ (5% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference.
 
 ## Reproduce the views
 

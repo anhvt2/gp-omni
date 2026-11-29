@@ -5,7 +5,39 @@
 A generated dimpled sphere uses a prescribed rotating-wall velocity in a short compressible run.
 Dimple depth and spin rate affect the measured drag and lift.
 
-**Solver** `rhoPimpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `rhoPimpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `dimple_depth_m` | Continuous | m | 0.0002 | 0.0005 | 0.001 |
+| `spin_rad_s` | Continuous | rad/s | 200 | 628 | 700 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `drag_coefficient` | 0.42064 | — |
+| Constraint | `lift_coefficient` | 0.0141893 | ≥ 0.010642 (25% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 0.024 m background cell size at `smoke`
+and 0.012 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 50 time steps at `smoke`
+and 2,000 at `standard`. The saved smoke field captures early flow evolution.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include short transient, spinning surface without moving dimples,
+no acoustics.
 
 ## Mesh and results
 
@@ -36,22 +68,6 @@ failed quality checks. The measured transient flow mismatch was 0.03%.
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `left`, `right`, `ground`, `top` | `slip` | `zeroGradient` |
 | `ball` | `rotatingWallVelocity` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `dimple_depth_m` | m | 0.0002 | 0.0005 | 0.001 |
-| `spin_rad_s` | rad/s | 200 | 628 | 700 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `drag_coefficient` | 0.42064 | — |
-| Constraint | `lift_coefficient` | 0.0141893 | ≥ 0.010642 (25% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The short transient represents startup or
-early evolution. Model limits include short transient, spinning surface without moving dimples,
-no acoustics.
 
 ## Reproduce the views
 

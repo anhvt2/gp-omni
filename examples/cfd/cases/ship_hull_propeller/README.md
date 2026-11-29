@@ -5,7 +5,38 @@
 An open-water periodic propeller case uses prescribed axial inflow. Pitch, chord and speed alter
 efficiency while thrust is constrained.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `pitch_deg` | Continuous | ° | 2 | 5 | 10 |
+| `chord_fraction` | Continuous | — | 0.1 | 0.14 | 0.18 |
+| `speed_ratio` | Continuous | — | 0.85 | 1 | 1.1 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `efficiency` | 0.737813 | — |
+| Constraint | `thrust_n` | 59.7048 N | ≥ 53.7343 N (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include axial inflow, slip far field, low tip speed ratio set by the
+mesher's angle limit, no hull.
 
 ## Mesh and results
 
@@ -56,23 +87,6 @@ or move the cutaway to another location.
 | `inlet` | `fixedValue` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `periodic_a`, `periodic_b` | `cyclic` | `cyclic` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `pitch_deg` | ° | 2 | 5 | 10 |
-| `chord_fraction` | — | 0.1 | 0.14 | 0.18 |
-| `speed_ratio` | — | 0.85 | 1 | 1.1 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `efficiency` | 0.737813 | — |
-| Constraint | `thrust_n` | 59.7048 N | ≥ 53.7343 N (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include axial inflow, slip far field, low tip speed ratio set by the
-mesher's angle limit, no hull.
 
 ## Reproduce the views
 

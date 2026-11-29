@@ -5,7 +5,39 @@
 A plenum distributes inlet flow and a passive exhaust-gas-recirculation tracer through four
 runners. Plenum and runner sizes and tracer inlet position change the outlet mixture.
 
-**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `plenum_radius_m` | Continuous | m | 0.032 | 0.04 | 0.05 |
+| `runner_radius_m` | Continuous | m | 0.015 | 0.018 | 0.022 |
+| `egr_position_m` | Continuous | m | -0.08 | -0.05 | -0.025 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `mixture_imbalance` | 0.394108 | — |
+| Constraint | `pressure_loss_pa` | 312.349 Pa | ≤ 374.818 Pa (20% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 0.009 m background cell size at `smoke`
+and 0.0045 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include steady flow, passive scalar mixing.
 
 ## Mesh and results
 
@@ -35,22 +67,6 @@ failed quality checks. The measured flow imbalance was 0.00%.
 | `inlet`, `egr` | `flowRateInletVelocity` | `zeroGradient` |
 | `runner_1`, `runner_2`, `runner_3`, `runner_4` | `pressureInletOutletVelocity` | `fixedValue` |
 | `walls` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `plenum_radius_m` | m | 0.032 | 0.04 | 0.05 |
-| `runner_radius_m` | m | 0.015 | 0.018 | 0.022 |
-| `egr_position_m` | m | -0.08 | -0.05 | -0.025 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `mixture_imbalance` | 0.394108 | — |
-| Constraint | `pressure_loss_pa` | 312.349 Pa | ≤ 374.818 Pa (20% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include steady flow, passive scalar mixing.
 
 ## Reproduce the views
 

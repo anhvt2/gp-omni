@@ -5,7 +5,38 @@
 A simplified Kaplan stage uses axial guide vanes and a runner. Guide angle, runner offset and
 rotational speed affect extracted power while the design seeks efficiency.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `guide_angle_deg` | Continuous | ° | 40 | 52 | 62 |
+| `runner_offset_deg` | Continuous | ° | -6 | 4 | 14 |
+| `speed_ratio` | Continuous | — | 0.75 | 1 | 1.2 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `efficiency` | 0.734638 | — |
+| Constraint | `output_power_w` | 4405.76 W | ≥ 3965.18 W (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include equal blade counts, frozen rotor, no tip clearance, axial guide
+vanes, no spiral or draft tube.
 
 ## Mesh and results
 
@@ -55,23 +86,6 @@ or move the cutaway to another location.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `periodic_a`, `periodic_b` | `cyclic` | `cyclic` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `guide_angle_deg` | ° | 40 | 52 | 62 |
-| `runner_offset_deg` | ° | -6 | 4 | 14 |
-| `speed_ratio` | — | 0.75 | 1 | 1.2 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `efficiency` | 0.734638 | — |
-| Constraint | `output_power_w` | 4405.76 W | ≥ 3965.18 W (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include equal blade counts, frozen rotor, no tip clearance, axial guide
-vanes, no spiral or draft tube.
 
 ## Reproduce the views
 

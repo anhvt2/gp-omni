@@ -5,7 +5,41 @@
 A full radial fan wheel discharges into a rectangular spiral casing. Blade count, exit angle and
 outlet width change efficiency at constrained pressure rise.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `outlet_angle_deg` | Continuous | ° | 30 | 48 | 62 |
+| `blade_count` | Discrete integer | count | 8 | 10 | 12 |
+| `outlet_width_m` | Continuous | m | 0.06 | 0.08 | 0.1 |
+
+The optimizer proposes real values within the bounds. The case builder rounds
+`blade_count` to the nearest integer before using it.
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `efficiency` | 0.718079 | — |
+| Constraint | `pressure_rise_pa` | 310.194 Pa | ≥ 279.174 Pa (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include two-dimensional blades, rectangular spiral casing with a radial
+slot over half a turn.
 
 ## Mesh and results
 
@@ -44,23 +78,6 @@ failed quality checks. The measured flow imbalance was 0.02%.
 | `blade_rotor`, `casing`, `hub`, `hub_rotor`, `shroud` | `noSlip` | `zeroGradient` |
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `outlet_angle_deg` | ° | 30 | 48 | 62 |
-| `blade_count` | count | 8 | 10 | 12 |
-| `outlet_width_m` | m | 0.06 | 0.08 | 0.1 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `efficiency` | 0.718079 | — |
-| Constraint | `pressure_rise_pa` | 310.194 Pa | ≥ 279.174 Pa (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include two-dimensional blades, rectangular spiral casing with a radial
-slot over half a turn.
 
 ## Reproduce the views
 

@@ -6,7 +6,36 @@ Water flows through a constant-diameter 180° bend at a prescribed volume flow o
 design varies the diameter and bend radius to reduce total pressure loss under a fluid-volume
 limit.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `diameter_m` | Continuous | m | 0.08 | 0.1 | 0.12 |
+| `bend_radius_m` | Continuous | m | 0.15 | 0.25 | 0.4 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `pressure_loss_pa` | 627.181 Pa | — |
+| Constraint | `volume_m3` | 0.0155933 m³ | ≤ 0.0171526 m³ (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include flow only, no structural analysis.
 
 ## Mesh and results
 
@@ -40,21 +69,6 @@ The profile runs from `(0.19, 0, 0.25)` to `(0.31, 0, 0.25)` m.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `walls` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `diameter_m` | m | 0.08 | 0.1 | 0.12 |
-| `bend_radius_m` | m | 0.15 | 0.25 | 0.4 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `pressure_loss_pa` | 627.181 Pa | — |
-| Constraint | `volume_m3` | 0.0155933 m³ | ≤ 0.0171526 m³ (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include flow only, no structural analysis.
 
 ## Reproduce the views
 

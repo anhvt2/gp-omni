@@ -5,7 +5,38 @@
 A periodic small-propeller passage varies pitch, chord fraction and diameter at fixed axial
 inflow. The objective is shaft power with a thrust constraint.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `pitch_deg` | Continuous | ° | 2 | 5 | 10 |
+| `chord_fraction` | Continuous | — | 0.08 | 0.12 | 0.16 |
+| `diameter_m` | Continuous | m | 0.2 | 0.24 | 0.28 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `shaft_power_w` | 162.219 W | — |
+| Constraint | `thrust_n` | 4.93906 N | ≥ 4.44516 N (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include axial inflow, slip far field, low tip speed ratio set by the
+mesher's angle limit, fixed axial inflow in place of static hover.
 
 ## Mesh and results
 
@@ -56,23 +87,6 @@ or move the cutaway to another location.
 | `inlet` | `fixedValue` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `periodic_a`, `periodic_b` | `cyclic` | `cyclic` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `pitch_deg` | ° | 2 | 5 | 10 |
-| `chord_fraction` | — | 0.08 | 0.12 | 0.16 |
-| `diameter_m` | m | 0.2 | 0.24 | 0.28 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `shaft_power_w` | 162.219 W | — |
-| Constraint | `thrust_n` | 4.93906 N | ≥ 4.44516 N (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include axial inflow, slip far field, low tip speed ratio set by the
-mesher's angle limit, fixed axial inflow in place of static hover.
 
 ## Reproduce the views
 

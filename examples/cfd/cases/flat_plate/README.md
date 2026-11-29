@@ -5,7 +5,39 @@
 A structured two-dimensional wind-tunnel mesh grades wall-normal cells over a flat plate. The
 objective compares the computed drag coefficient with a correlation.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `speed_m_s` | Continuous | m/s | 30 | 50 | 70 |
+| `first_cell_m` | Continuous | m | 0.0002 | 0.001 | 0.003 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `drag_error` | 0.0246376 | — |
+| Constraint | `cell_count` | 3800 count | ≤ 4180 count (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base sampling counts in the two refined directions.
+The spanwise slab stays one cell thick. The reference grid grows from 3,800 to
+15,200 cells, so the 10% cell-count allowance is applied to 15,200 at
+`standard`.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include operating variables only, a pipeline check.
 
 ## Mesh and results
 
@@ -34,21 +66,6 @@ The profile runs from `(1.2, 0, 0.05)` to `(1.2, 0.28, 0.05)` m.
 | `plate` | `noSlip` | `zeroGradient` |
 | `top` | `slip` | `zeroGradient` |
 | `upstream` | `symmetry` | `symmetry` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `speed_m_s` | m/s | 30 | 50 | 70 |
-| `first_cell_m` | m | 0.0002 | 0.001 | 0.003 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `drag_error` | 0.0246376 | — |
-| Constraint | `cell_count` | 3800 count | ≤ 4180 count (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include operating variables only, a pipeline check.
 
 ## Reproduce the views
 

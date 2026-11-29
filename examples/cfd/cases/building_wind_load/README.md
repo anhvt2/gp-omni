@@ -5,7 +5,39 @@
 A tapered, twisted tower with chamfered corners sits in an atmospheric inlet velocity profile.
 The design varies its taper, twist and chamfer under a volume constraint.
 
-**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `taper_ratio` | Continuous | — | 0.6 | 0.85 | 1 |
+| `twist_deg` | Continuous | ° | 0 | 30 | 90 |
+| `chamfer_fraction` | Continuous | — | 0.02 | 0.08 | 0.2 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `base_moment_coefficient` | 0.427046 | — |
+| Constraint | `volume_m3` | 0.0569177 m³ | ≥ 0.0540718 m³ (5% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 0.18 m background cell size at `smoke`
+and 0.09 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include generic tower, steady wind.
 
 ## Mesh and results
 
@@ -36,22 +68,6 @@ failed quality checks. The measured flow imbalance was 0.00%.
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `left`, `right`, `top` | `slip` | `zeroGradient` |
 | `ground`, `tower` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `taper_ratio` | — | 0.6 | 0.85 | 1 |
-| `twist_deg` | ° | 0 | 30 | 90 |
-| `chamfer_fraction` | — | 0.02 | 0.08 | 0.2 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `base_moment_coefficient` | 0.427046 | — |
-| Constraint | `volume_m3` | 0.0569177 m³ | ≥ 0.0540718 m³ (5% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include generic tower, steady wind.
 
 ## Reproduce the views
 

@@ -5,7 +5,37 @@
 A time-dependent version of the two-dimensional airfoil case records local pressure at two
 probes. Angle and speed influence the fluctuation objective and lift constraint.
 
-**Solver** `pimpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `pimpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `angle_deg` | Continuous | ° | 0 | 5 | 10 |
+| `speed_m_s` | Continuous | m/s | 40 | 55 | 70 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `pressure_fluctuation_pa` | 31.0585 Pa | — |
+| Constraint | `lift_coefficient` | 0.28268 | ≥ 0.169608 (40% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base sampling counts in the two refined directions.
+The spanwise slab stays one cell thick.
+The solver is configured for 50 time steps at `smoke`
+and 2,000 at `standard`. The saved smoke field captures early flow evolution.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include two-dimensional short transient, probes only.
 
 ## Mesh and results
 
@@ -35,21 +65,6 @@ reflects startup settling rather than periodic unsteadiness.
 | `airfoil` | `noSlip` | `zeroGradient` |
 | `back`, `front` | `empty` | `empty` |
 | `farfield` | `freestreamVelocity` | `freestreamPressure` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `angle_deg` | ° | 0 | 5 | 10 |
-| `speed_m_s` | m/s | 40 | 55 | 70 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `pressure_fluctuation_pa` | 31.0585 Pa | — |
-| Constraint | `lift_coefficient` | 0.28268 | ≥ 0.169608 (40% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The short transient represents startup or
-early evolution. Model limits include two-dimensional short transient, probes only.
 
 ## Reproduce the views
 

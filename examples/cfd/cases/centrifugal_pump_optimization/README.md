@@ -5,7 +5,38 @@
 A generated backswept impeller turns water into a rectangular spiral casing. Blade angles and
 exit width affect hydraulic efficiency under a head constraint.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `outlet_angle_deg` | Continuous | ° | 40 | 55 | 65 |
+| `outlet_width_m` | Continuous | m | 0.016 | 0.022 | 0.028 |
+| `inlet_offset_deg` | Continuous | ° | -4 | 2 | 6 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `efficiency` | 0.742331 | — |
+| Constraint | `head_m` | 7.82996 m | ≥ 7.04696 m (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include two-dimensional blades, rectangular spiral casing with a radial
+slot over half a turn.
 
 ## Mesh and results
 
@@ -43,23 +74,6 @@ failed quality checks. The measured flow imbalance was 0.16%.
 | `blade_rotor`, `casing`, `hub`, `hub_rotor`, `shroud` | `noSlip` | `zeroGradient` |
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `outlet_angle_deg` | ° | 40 | 55 | 65 |
-| `outlet_width_m` | m | 0.016 | 0.022 | 0.028 |
-| `inlet_offset_deg` | ° | -4 | 2 | 6 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `efficiency` | 0.742331 | — |
-| Constraint | `head_m` | 7.82996 m | ≥ 7.04696 m (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include two-dimensional blades, rectangular spiral casing with a radial
-slot over half a turn.
 
 ## Reproduce the views
 

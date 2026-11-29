@@ -5,7 +5,37 @@
 The room contains a heated box manikin, a floor held at fixed temperature, a supply inlet and an
 upper exhaust. The design varies supply speed, temperature and vent height.
 
-**Solver** `buoyantSimpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `buoyantSimpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `inlet_speed_m_s` | Continuous | m/s | 0.15 | 0.3 | 0.6 |
+| `supply_temperature_k` | Continuous | K | 288 | 292 | 296 |
+| `vent_height_m` | Continuous | m | 0.3 | 0.5 | 1.8 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `comfort_deviation_k` | 0.585571 K | — |
+| Constraint | `draught_speed_m_s` | 0.462219 m/s | ≤ 0.600884 m/s (30% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include box manikin, no radiation or humidity.
 
 ## Mesh and results
 
@@ -42,22 +72,6 @@ failed quality checks. The measured flow imbalance was 0.01%.
 | `floor`, `person`, `walls` | `noSlip` | `calculated` |
 | `inlet` | `fixedValue` | `calculated` |
 | `outlet` | `pressureInletOutletVelocity` | `calculated` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `inlet_speed_m_s` | m/s | 0.15 | 0.3 | 0.6 |
-| `supply_temperature_k` | K | 288 | 292 | 296 |
-| `vent_height_m` | m | 0.3 | 0.5 | 1.8 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `comfort_deviation_k` | 0.585571 K | — |
-| Constraint | `draught_speed_m_s` | 0.462219 m/s | ≤ 0.600884 m/s (30% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include box manikin, no radiation or humidity.
 
 ## Reproduce the views
 

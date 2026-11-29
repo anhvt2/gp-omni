@@ -5,7 +5,41 @@
 Water enters an initially air-filled annular labyrinth with square teeth. Tooth count, clearance
 and length are design variables in a leakage problem.
 
-**Solver** `interFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `interFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `tooth_count` | Discrete integer | count | 3 | 5 | 7 |
+| `clearance_m` | Continuous | m | 0.0004 | 0.0007 | 0.0012 |
+| `length_m` | Continuous | m | 0.04 | 0.05 | 0.07 |
+
+The optimizer proposes real values within the bounds. The case builder rounds
+`tooth_count` to the nearest integer before using it.
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `leakage_m3_s` | 0.00255331 m³/s | — |
+| Constraint | `length_m` | 0.05 m | ≤ 0.055 m (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base sampling counts in the two refined directions.
+The wedge stays one cell thick.
+The solver is configured for 50 time steps at `smoke`
+and 2,000 at `standard`. The saved smoke field captures early flow evolution.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include axisymmetric, short transient from an air-filled gap.
 
 ## Mesh and results
 
@@ -38,22 +72,6 @@ failed quality checks. The measured transient flow mismatch was 0.00%.
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `shaft`, `walls` | `noSlip` | `fixedFluxPressure` |
 | `wedge_back`, `wedge_front` | `wedge` | `wedge` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `tooth_count` | count | 3 | 5 | 7 |
-| `clearance_m` | m | 0.0004 | 0.0007 | 0.0012 |
-| `length_m` | m | 0.04 | 0.05 | 0.07 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `leakage_m3_s` | 0.00255331 m³/s | — |
-| Constraint | `length_m` | 0.05 m | ≤ 0.055 m (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The short transient represents startup or
-early evolution. Model limits include axisymmetric, short transient from an air-filled gap.
 
 ## Reproduce the views
 

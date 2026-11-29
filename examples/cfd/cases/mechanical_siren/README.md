@@ -5,7 +5,40 @@
 Slotted rotor and stator discs periodically interrupt throughflow across sliding interfaces.
 Port count, gap and speed vary pressure amplitude under a pressure-drop constraint.
 
-**Solver** `pimpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `pimpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `port_count` | Discrete integer | count | 4 | 6 | 10 |
+| `gap_m` | Continuous | m | 0.002 | 0.004 | 0.008 |
+| `speed_rad_s` | Continuous | rad/s | 200 | 314 | 500 |
+
+The optimizer proposes real values within the bounds. The case builder rounds
+`port_count` to the nearest integer before using it.
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `pressure_amplitude_pa` | 56.1725 Pa | — |
+| Constraint | `pressure_drop_pa` | 74.3219 Pa | ≤ 111.483 Pa (50% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 50 time steps at `smoke`
+and 2,000 at `standard`. The saved smoke field captures early flow evolution.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include probe pressures only, short transient.
 
 ## Mesh and results
 
@@ -51,22 +84,6 @@ to measure fluctuation. Probe values use the native pressure units written by Op
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `rotor_walls` | `movingWallVelocity` | `zeroGradient` |
 | `walls` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `port_count` | count | 4 | 6 | 10 |
-| `gap_m` | m | 0.002 | 0.004 | 0.008 |
-| `speed_rad_s` | rad/s | 200 | 314 | 500 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `pressure_amplitude_pa` | 56.1725 Pa | — |
-| Constraint | `pressure_drop_pa` | 74.3219 Pa | ≤ 111.483 Pa (50% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The short transient represents startup or
-early evolution. Model limits include probe pressures only, short transient.
 
 ## Reproduce the views
 

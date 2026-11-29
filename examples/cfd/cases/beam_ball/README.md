@@ -5,7 +5,38 @@
 A stationary ball and cantilever rod sit in a wind tunnel. Ball radius and rod length change
 drag and estimated deflection.
 
-**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `ball_radius_m` | Continuous | m | 0.015 | 0.025 | 0.035 |
+| `beam_length_m` | Continuous | m | 0.12 | 0.2 | 0.3 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `drag_n` | 1.80363 N | — |
+| Constraint | `deflection_m` | 0.000222031 m | ≤ 0.000266437 m (20% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 0.032 m background cell size at `smoke`
+and 0.016 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include one-way estimate from beam theory, no fluid-structure coupling.
 
 ## Mesh and results
 
@@ -36,21 +67,6 @@ failed quality checks. The measured flow imbalance was 0.00%.
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `left`, `right`, `top` | `slip` | `zeroGradient` |
 | `ground`, `ball`, `rod` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `ball_radius_m` | m | 0.015 | 0.025 | 0.035 |
-| `beam_length_m` | m | 0.12 | 0.2 | 0.3 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `drag_n` | 1.80363 N | — |
-| Constraint | `deflection_m` | 0.000222031 m | ≤ 0.000266437 m (20% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include one-way estimate from beam theory, no fluid-structure coupling.
 
 ## Reproduce the views
 

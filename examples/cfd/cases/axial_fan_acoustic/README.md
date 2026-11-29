@@ -5,7 +5,39 @@
 A shrouded fan runs with a moving rotor and sliding interfaces. Speed ratio and blade count
 change the local pressure fluctuations under a pressure-rise constraint.
 
-**Solver** `pimpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `pimpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `speed_ratio` | Continuous | — | 0.8 | 1 | 1.15 |
+| `blade_count` | Discrete integer | count | 5 | 7 | 9 |
+
+The optimizer proposes real values within the bounds. The case builder rounds
+`blade_count` to the nearest integer before using it.
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `pressure_fluctuation_pa` | 5.38068 Pa | — |
+| Constraint | `pressure_rise_pa` | 194.762 Pa | ≥ 136.333 Pa (30% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 50 time steps at `smoke`
+and 2,000 at `standard`. The saved smoke field captures early flow evolution.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include probe pressures only, no far-field acoustics.
 
 ## Mesh and results
 
@@ -53,21 +85,6 @@ to measure fluctuation. Probe values use the native pressure units written by Op
 | `hub`, `shroud` | `noSlip` | `zeroGradient` |
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `speed_ratio` | — | 0.8 | 1 | 1.15 |
-| `blade_count` | count | 5 | 7 | 9 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `pressure_fluctuation_pa` | 5.38068 Pa | — |
-| Constraint | `pressure_rise_pa` | 194.762 Pa | ≥ 136.333 Pa (30% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The short transient represents startup or
-early evolution. Model limits include probe pressures only, no far-field acoustics.
 
 ## Reproduce the views
 

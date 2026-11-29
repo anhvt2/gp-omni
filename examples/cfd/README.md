@@ -1,13 +1,15 @@
 # OpenFOAM design cases
 
-Choose a case for its model, boundary conditions, checked mesh, solved field, and
-reproduction steps. The 49 representative designs cover application areas from the
-[CFD Support case studies](https://www.cfdsupport.com/case-studies/). The cases use
-GP-Omni's Bayesian optimization with OpenFOAM objectives and constraints.
+Browse all 49 registered cases by family. Each case page shows the model, mesh, and
+saved reference field. Optimization case pages also include variable types and
+bounds, the objective, and the criteria for feasibility. See the
+[illustrated gallery](../README.md#computational-fluid-dynamics) for previews.
 
-The previews use the coarse `smoke` reference runs. The
-[verification report](verification.md) explains the checks, known mesh warnings,
-and limits on interpreting the results.
+The previews use coarse `smoke` reference runs. They check the workflow and are
+not mesh-converged results. The [verification report](verification.md) describes
+the checks, recorded mesh warnings, and model limits. The
+[CFD Support case studies](https://www.cfdsupport.com/case-studies/) inspired
+these models.
 
 ## Cases
 
@@ -69,7 +71,7 @@ and limits on interpreting the results.
 | [`flat_plate`](cases/flat_plate/README.md) | Turbulent flat plate against a drag correlation |
 | [`naca_0012`](cases/naca_0012/README.md) | NACA 0012 airfoil in two dimensions |
 | [`naca_0012_acoustic`](cases/naca_0012_acoustic/README.md) | Unsteady pressure near the NACA 0012 trailing edge |
-| [`bullet_223`](cases/bullet_223/README.md) | Supersonic bullet |
+| [`bullet_223`](cases/bullet_223/README.md) | Archived compressible smoke reference |
 | [`ahmed_body`](cases/ahmed_body/README.md) | Ahmed reference car body, half model |
 | [`motorbike_benchmark`](cases/motorbike_benchmark/README.md) | Solver run time on the motorbike geometry |
 | [`train_aerodynamics`](cases/train_aerodynamics/README.md) | Train car nose shape and yaw |
@@ -164,12 +166,31 @@ Passing solves remove meshes and fields by default, retaining dictionaries,
 logs, measurements, and `record.json`. Use `--keep-fields` when you plan to
 export fields. A mesh-only run retains its mesh.
 
-| Option | Meaning |
-| --- | --- |
-| `--level smoke` | Default coarse mesh with 200 iterations or up to 50 steps |
-| `--level standard` | Finer mesh with second-order momentum and up to 2,000 iterations or steps. Verification covers the smoke level. |
-| `--cores N` | MPI processes per design |
-| `--timeout-s` | Wall time limit per design, 1,800 s by default |
+Use `--cores N` to set MPI processes and `--timeout-s` to set the wall time limit
+per design. The default timeout is 1,800 seconds.
+
+## Mesh fidelity
+
+| Level | Structured grid | `snappyHexMesh` background grid | Solver budget |
+| --- | --- | --- | --- |
+| `smoke` (default) | Base sampling counts | Base nominal cell size | 200 steady iterations or 50 transient steps |
+| `standard` | Twice the base sampling counts in refined directions | Half the nominal cell size, with the same local refinement levels for a fixed design | 2,000 steady iterations or transient steps |
+
+Case builders can keep fixed grid directions or apply minimum counts. Where enabled,
+`standard` also uses a second-order momentum discretization. The bundled
+[centrifugal pump](cases/centrifugal_pump/README.md#mesh-fidelity) reuses the same
+mesh at both levels and changes the iteration budget. The verification report
+covers `smoke` reference runs.
+
+Build both reference meshes to compare the grid settings for a case.
+
+```bash
+foam=examples/cfd/container/foam.sh
+"$foam" python examples/cfd/run.py mesh axial_turbine --level smoke --output /runs/axial_turbine_smoke
+"$foam" python examples/cfd/run.py mesh axial_turbine --level standard --output /runs/axial_turbine_standard
+```
+
+A campaign uses one level for both its reference and candidates.
 
 ## Rotating machinery views
 
@@ -195,11 +216,19 @@ foam=examples/cfd/container/foam.sh
 "$foam" python examples/cfd/run.py optimize axial_fan --output /runs/axial_fan_bo --loop batch --cores 2
 ```
 
-The campaign solves the reference first. Constraint bounds and objective scales
-are computed from that run at the selected mesh level. Defaults are eight random
-designs and four batches of two. Use `--loop async` for asynchronous optimization.
-A failed design counts as infeasible. The campaign writes the best feasible
-design to `summary.json`.
+The campaign solves the reference first and uses it to scale the objective and
+set the constraint bounds at the selected level. For a reference metric `r` and
+margin `m`, a lower bound is `r - m × abs(r)` and an upper bound is
+`r + m × abs(r)`. Both bounds are inclusive.
+
+A candidate is feasible when the run succeeds and every campaign bound is met.
+Run checks cover mesh validity, solver completion, finite measurements, and flow
+imbalance where reported. The campaign treats failed runs as infeasible.
+An input outside the inclusive variable bounds is rejected before the run.
+
+Defaults are eight random designs and four batches of two. Use `--loop async`
+for asynchronous optimization. The campaign writes the best feasible design and
+the active bounds to `summary.json`.
 
 The constrained optimizer can take its best-so-far value from an infeasible
 point, which can prevent improvement. Multi-objective and multi-fidelity
