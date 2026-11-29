@@ -63,9 +63,8 @@ best feasible design among the reference and the 44 candidates.
 
 **The optimizer underperforms on several cases.** In five of them plain space-filling
 sampling with the same budget is estimated to do better, and three campaigns did not
-improve on the reference. Part of this is traced to the library; see the
-[bug report](../../bugs/constrained_bo_infeasible_incumbent.md). Do not read these
-numbers as the achievable optimum.
+improve on the reference. An infeasible incumbent can prevent improvement in the
+constrained optimizer. These figures report the designs found within the stated budget.
 
 ## Assumptions and limits
 
