@@ -69,25 +69,34 @@ Pareto search, and cost-aware fidelity selection need a custom acquisition and w
 
 ## Example gallery
 
-Connect the loop to a finite element or flow solver. Select an example to see its model and
-how to reproduce it.
+Explore 49 OpenFOAM cases and 11 FEM cases. Each case page documents the reference
+simulation and its mesh. Optimization case pages give bounds, objectives, and
+the criteria for feasibility. The CFD images show coarse reference runs, and the
+heat sink uses an assumed convection coefficient.
 
-| [Pin-fin heat sink](examples/fem/cases/heat_sink/README.md) | [Pipe bend](examples/cfd/cases/pipe/README.md) | [Ducted axial fan](examples/cfd/cases/axial_fan/README.md) |
+### Finite element analysis
+
+| [Drone motor arm](examples/fem/cases/drone_arm/README.md) | [Gusseted L bracket](examples/fem/cases/l_bracket/README.md) | [Pin-fin heat sink](examples/fem/cases/heat_sink/README.md) |
 | :---: | :---: | :---: |
-| ![Temperature rise in kelvins across the base and fins of a heat sink](examples/fem/cases/heat_sink/solution_3d.png) | ![Isometric flow speed cutaway of a 180-degree pipe bend](examples/cfd/cases/pipe/solution_3d.png) | ![Isometric flow speed across a full annulus reconstructed from one fan passage](examples/cfd/cases/axial_fan/solution_3d.png) |
-| FEM · temperature rise | CFD · flow speed | CFD · flow speed |
+| ![Side-impact von Mises stress (MPa)](examples/fem/cases/drone_arm/solution_3d.png) | ![Tip-load von Mises stress (MPa)](examples/fem/cases/l_bracket/solution_3d.png) | ![Temperature rise (K)](examples/fem/cases/heat_sink/solution_3d.png) |
 
-| [Pump impeller and casing](examples/cfd/cases/centrifugal_pump_optimization/README.md) | [Ahmed reference car body](examples/cfd/cases/ahmed_body/README.md) | [Cyclone separator](examples/cfd/cases/cyclone_separator/README.md) |
+| [Pressure vessel nozzle](examples/fem/cases/pressure_nozzle/README.md) | [Flexure hinge](examples/fem/cases/flexure_hinge/README.md) | [Liquid cold plate](examples/fem/cases/cold_plate/README.md) |
 | :---: | :---: | :---: |
-| ![Kinematic pressure through the pump impeller and spiral casing](examples/cfd/cases/centrifugal_pump_optimization/results.png) | ![Flow speed in a longitudinal section around the car body](examples/cfd/cases/ahmed_body/results.png) | ![Flow speed inside a reverse-flow cyclone](examples/cfd/cases/cyclone_separator/results.png) |
-| CFD · pressure | CFD · flow speed | CFD · flow speed |
+| ![Pressure-load von Mises stress (MPa)](examples/fem/cases/pressure_nozzle/solution_3d.png) | ![Bending von Mises stress (MPa)](examples/fem/cases/flexure_hinge/solution_3d.png) | ![Temperature rise (K)](examples/fem/cases/cold_plate/solution_3d.png) |
 
-**[All examples](examples/README.md)** ·
-[10 3D finite element designs](examples/fem/README.md) ·
-[49 OpenFOAM cases](examples/cfd/README.md)
+### Computational fluid dynamics
 
-The CFD images show coarse reference runs. The heat sink uses an assumed convection
-coefficient. Each case guide describes its model and limits.
+| [180-degree pipe bend](examples/cfd/cases/pipe/README.md) | [Ducted axial fan](examples/cfd/cases/axial_fan/README.md) | [Axial turbine stage](examples/cfd/cases/axial_turbine/README.md) |
+| :---: | :---: | :---: |
+| ![Isometric view of Speed ∣U∣ (m/s) for 180-degree pipe bend](examples/cfd/cases/pipe/solution_3d.png) | ![Isometric view of Speed ∣U∣ (m/s) for Ducted axial fan](examples/cfd/cases/axial_fan/solution_3d.png) | ![Isometric view of Speed ∣U∣ (m/s) for Axial turbine stage](examples/cfd/cases/axial_turbine/solution_3d.png) |
+
+| [Pump impeller and casing](examples/cfd/cases/centrifugal_pump_optimization/README.md) | [Ahmed reference car body, half model](examples/cfd/cases/ahmed_body/README.md) | [Reverse-flow cyclone](examples/cfd/cases/cyclone_separator/README.md) |
+| :---: | :---: | :---: |
+| ![Isometric view of Kinematic pressure (m²/s²) for Pump impeller and casing](examples/cfd/cases/centrifugal_pump_optimization/solution_3d.png) | ![Isometric view of Speed ∣U∣ (m/s) for Ahmed reference car body, half model](examples/cfd/cases/ahmed_body/solution_3d.png) | ![Isometric view of Speed ∣U∣ (m/s) for Reverse-flow cyclone](examples/cfd/cases/cyclone_separator/solution_3d.png) |
+
+**[Full example gallery](examples/README.md)** ·
+[All 11 FEM cases](examples/fem/README.md#cases) ·
+[All 49 CFD cases](examples/cfd/README.md#cases)
 
 ## Start exploring
 

@@ -1,11 +1,12 @@
 # Engineering design examples
 
-GP-Omni couples Bayesian optimization with finite element and flow solvers. Choose an
-example to see its reference design and how to reproduce the mesh, solve, or optimization.
+Explore the reference meshes and results for all 11 FEM cases and 49 OpenFOAM cases.
+Optimization case pages show the design variables, their bounds and types, the
+objective direction, and the limits that determine feasibility.
 
 ## Finite element analysis
 
-[FEM setup and run commands](fem/README.md)
+[All 11 FEM cases](fem/README.md#cases) · [FEM setup and run commands](fem/README.md#run-a-case)
 
 The FEM previews show solution fields on the undeformed reference geometry. Each
 case page includes the actual solver mesh and reproduction commands.
@@ -28,7 +29,8 @@ case page includes the actual solver mesh and reproduction commands.
 
 ## Computational fluid dynamics
 
-[OpenFOAM setup and run commands](cfd/README.md) · [Verification and model limits](cfd/verification.md)
+[All 49 CFD cases](cfd/README.md#cases) · [OpenFOAM setup](cfd/README.md#set-up) ·
+[Verification and model limits](cfd/verification.md)
 
 The CFD previews show saved fields from coarse reference runs. Each 3D case links to
 isometric mesh and solution views, including the full-domain reconstruction where applicable.
