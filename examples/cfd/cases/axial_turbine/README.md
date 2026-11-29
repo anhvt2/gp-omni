@@ -14,8 +14,17 @@ angle, runner exit offset and speed ratio change extracted power and efficiency.
 | Reconstructed full domain | [![Isometric full-domain mesh for Axial turbine stage](mesh_3d.png)](mesh_3d.png) | [![Speed \|U\| (m/s) across the full domain for Axial turbine stage](solution_3d.png)](solution_3d.png) |
 | Solved periodic passage | [![Isometric mesh of the solved periodic passage for Axial turbine stage](computational_mesh_3d.png)](computational_mesh_3d.png) | [![Speed \|U\| (m/s) in the solved periodic passage for Axial turbine stage](computational_solution_3d.png)](computational_solution_3d.png) |
 
-The full domain uses 26 rotated copies of the solved passage. The gallery joins the matching faces across each seam.
-The full-domain solution uses a cutaway to expose the field inside the mesh.
+The full domain joins 26 rotated copies of the solved passage. The outer cylindrical
+surface is the stationary shroud at a radius of 0.30 m. Fluid speed is low along
+that no-slip wall. The frozen-rotor solve keeps the blade geometry fixed and
+represents runner rotation at 120 rad/s through a moving reference frame. The blades
+reach the shroud radius because the model assumes zero tip clearance.
+
+The cutaway at `z = 0.1625 m` crosses the runner. The colored sectors show fluid
+between blades. At iteration 200, the solver reported 24.5–35.5 m/s on the runner
+blade faces and zero on the shroud. Reloading the saved `noSlip` field for VTK export
+returned zero on the runner faces too. The plots therefore use the saved fluid-cell
+velocities, including on surfaces next to the walls.
 
 ### Diagnostic sections
 
@@ -23,7 +32,7 @@ The full-domain solution uses a cutaway to expose the field inside the mesh.
 | --- | --- |
 | ![Initial axial_turbine mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
 
-Initial mesh and solved field on the `x = 0.25 m` plane. The results show point data for `U` at
+Initial mesh and solved field on the `x = 0.25 m` plane. The results show cell data for `U` at
 iteration 200. The cut passes through the vane and runner region. The metric table reports the
 shaft power associated with this reference.
 
