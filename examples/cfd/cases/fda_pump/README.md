@@ -15,13 +15,15 @@ casing gap change rotor wall shear and pressure rise.
 
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+Speed colors use saved fluid-cell values, including the cells next to walls.
+
 ### Diagnostic sections
 
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial fda_pump mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
 
-Initial mesh and solved field on the `z = 0.006 m` plane. The results show point data for `U` at
+Initial mesh and solved field on the `z = 0.006 m` plane. The results show cell data for `U` at
 iteration 200. The speed slice captures the impeller and casing region. The rotor wall-shear
 metric is reported separately. The geometry is representative.
 

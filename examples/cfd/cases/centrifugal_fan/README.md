@@ -15,13 +15,15 @@ outlet width change efficiency at constrained pressure rise.
 
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+Speed colors use saved fluid-cell values, including the cells next to walls.
+
 ### Diagnostic sections
 
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial centrifugal_fan mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
 
-Initial mesh and solved field on the `z = 0.095 m` plane. The results show point data for `U` at
+Initial mesh and solved field on the `z = 0.095 m` plane. The results show cell data for `U` at
 iteration 200. The transverse slice shows the blade passages and the path through the casing at
 the selected height.
 
