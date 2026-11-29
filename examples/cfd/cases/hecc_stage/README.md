@@ -5,7 +5,37 @@
 This representative centrifugal stage couples a backswept impeller to a vaned diffuser. Speed
 and diffuser angle change the efficiency and pressure ratio.
 
-**Solver** `rhoSimpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `rhoSimpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `speed_ratio` | Continuous | — | 0.8 | 1 | 1.1 |
+| `diffuser_angle_deg` | Continuous | ° | 50 | 60 | 66 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `efficiency` | 0.566428 | — |
+| Constraint | `pressure_ratio` | 1.10207 | ≥ 1.09105 (1% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include representative stage with equal impeller and diffuser blade
+counts.
 
 ## Mesh and results
 
@@ -54,22 +84,6 @@ or move the cutaway to another location.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `periodic_a`, `periodic_b` | `cyclic` | `cyclic` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `speed_ratio` | — | 0.8 | 1 | 1.1 |
-| `diffuser_angle_deg` | ° | 50 | 60 | 66 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `efficiency` | 0.566428 | — |
-| Constraint | `pressure_ratio` | 1.10207 | ≥ 1.09105 (1% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include representative stage with equal impeller and diffuser blade
-counts.
 
 ## Reproduce the views
 

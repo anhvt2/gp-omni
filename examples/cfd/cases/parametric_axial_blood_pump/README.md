@@ -5,7 +5,38 @@
 A small rotor and stator move a single-phase blood analogue through a periodic annulus. Pitch,
 hub ratio and rotor speed change the measured blade-wall shear while maintaining pressure rise.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `pitch_deg` | Continuous | ° | 0 | 4 | 8 |
+| `hub_ratio` | Continuous | — | 0.4 | 0.5 | 0.62 |
+| `speed_rad_s` | Continuous | rad/s | 500 | 650 | 800 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `wall_shear_pa` | 134.486 Pa | — |
+| Constraint | `pressure_rise_pa` | 5053.08 Pa | ≥ 4295.12 Pa (15% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include equal blade counts, frozen rotor, no tip clearance, wall shear
+in place of a blood damage model.
 
 ## Mesh and results
 
@@ -55,23 +86,6 @@ or move the cutaway to another location.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `periodic_a`, `periodic_b` | `cyclic` | `cyclic` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `pitch_deg` | ° | 0 | 4 | 8 |
-| `hub_ratio` | — | 0.4 | 0.5 | 0.62 |
-| `speed_rad_s` | rad/s | 500 | 650 | 800 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `wall_shear_pa` | 134.486 Pa | — |
-| Constraint | `pressure_rise_pa` | 5053.08 Pa | ≥ 4295.12 Pa (15% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include equal blade counts, frozen rotor, no tip clearance, wall shear
-in place of a blood damage model.
 
 ## Reproduce the views
 

@@ -5,7 +5,39 @@
 Hot gas enters four runner ports and exits through a common collector. Runner and collector
 radii and collector position affect pressure loss and volume.
 
-**Solver** `rhoPimpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `rhoPimpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `runner_radius_m` | Continuous | m | 0.014 | 0.018 | 0.022 |
+| `collector_radius_m` | Continuous | m | 0.022 | 0.028 | 0.034 |
+| `collector_position_m` | Continuous | m | 0.06 | 0.135 | 0.21 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `pressure_loss_pa` | 524.467 Pa | — |
+| Constraint | `volume_m3` | 0.00138367 m³ | ≤ 0.00152203 m³ (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 0.008 m background cell size at `smoke`
+and 0.004 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 50 time steps at `smoke`
+and 2,000 at `standard`. The saved smoke field captures early flow evolution.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include steady port flows, short transient.
 
 ## Mesh and results
 
@@ -35,22 +67,6 @@ failed quality checks. The measured transient flow mismatch was 12.47%.
 | `port_1`, `port_2`, `port_3`, `port_4` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `walls` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `runner_radius_m` | m | 0.014 | 0.018 | 0.022 |
-| `collector_radius_m` | m | 0.022 | 0.028 | 0.034 |
-| `collector_position_m` | m | 0.06 | 0.135 | 0.21 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `pressure_loss_pa` | 524.467 Pa | — |
-| Constraint | `volume_m3` | 0.00138367 m³ | ≤ 0.00152203 m³ (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The short transient represents startup or
-early evolution. Model limits include steady port flows, short transient.
 
 ## Reproduce the views
 

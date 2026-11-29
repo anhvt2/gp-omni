@@ -6,7 +6,34 @@ A bundled, full-wheel liquid-pump mesh contains the impeller, volute and ducts. 
 steady multiple reference frame at a fixed 0.04167 m³/s duty and varies mesh scale and impeller
 speed.
 
-**Solver** `simpleFoam` · **Mesh** bundled `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** bundled `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `scale` | Continuous | — | 0.9 | 1 | 1.1 |
+| `speed_ratio` | Continuous | — | 0.85 | 1 | 1.15 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `shaft_power_w` | 52367.2 W | — |
+| Constraint | `pressure_rise_pa` | 693821 Pa | ≥ 624439 Pa (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+Both levels reuse the bundled 229,999-cell mesh with the same connectivity.
+`scale` rescales the mesh coordinates as a design variable. Changing the
+level extends the solve from 200 to 2,000 iterations.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
 
 ## Mesh and results
 
@@ -48,21 +75,6 @@ failed quality checks. The measured flow imbalance was 2.24%.
 | `Wall_1`, `Wall_2`, `Wall_3` | `noSlip` | `zeroGradient` |
 | `AMI1_2`, `AMI2_2`, `AMI2_1`, `AMI1_1` | `cyclicAMI` | `cyclicAMI` |
 
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `scale` | — | 0.9 | 1 | 1.1 |
-| `speed_ratio` | — | 0.85 | 1 | 1.15 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `shaft_power_w` | 52367.2 W | — |
-| Constraint | `pressure_rise_pa` | 693821 Pa | ≥ 624439 Pa (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference.
-
 ## Reproduce the views
 
 Set up [OpenFOAM and ParaView](../../README.md#set-up), then run from the repository root.
@@ -93,5 +105,9 @@ foam=examples/cfd/container/foam.sh
 The default campaign solves the reference and ten candidates at 3,000 iterations
 each. Set `--batches 1` for six candidates. It checks that inlet and outlet flows
 are within 3% of the prescribed rate and that pressure rise and shaft power vary
-by at most 3% over the final ten samples. To view the standalone reference, export
-`/runs/pump_baseline/baseline` with `foamToVTK` and open its VTK data in ParaView.
+by at most 3% over the final ten samples. A run that passes these checks is feasible
+if its pressure rise is at least 90% of the standalone reference. The objective
+is minimum shaft power over the same sizing bounds shown above.
+
+To view the standalone reference, export `/runs/pump_baseline/baseline` with
+`foamToVTK` and open its VTK data in ParaView.

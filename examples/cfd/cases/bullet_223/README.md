@@ -4,7 +4,7 @@
 
 This archived example uses a structured axisymmetric mesh for a short compressible smoke run.
 
-**Solver** `rhoCentralFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `rhoCentralFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
 
 ## Mesh and results
 
@@ -36,12 +36,13 @@ The short snapshot provides a pipeline check.
 `checkMesh` reported 11,400 cells and maximum non-orthogonality of 33.50°. It reported zero
 failed quality checks. The measured transient flow mismatch was 0.00%.
 
-## Model and limits
+## Mesh fidelity and model limits
 
-This smoke run checks the workflow on a coarse mesh. The short transient represents startup or
-early evolution. Model limits include axisymmetric short transient, no structural analysis.
+The archived reference uses the `smoke` mesh and a short compressible transient.
+The axisymmetric model captures early flow evolution. See the linked verification
+report for the reference check.
 
-The existing smoke configuration and output are described in the linked verification report.
+Model limits include axisymmetric short transient, no structural analysis.
 
 ## Reproduce the views
 

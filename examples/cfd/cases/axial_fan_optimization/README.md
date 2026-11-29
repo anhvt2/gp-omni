@@ -5,7 +5,40 @@
 This variant uses the same shrouded reference fan as the axial fan example. It treats blade
 count as a design variable alongside inlet angle offset and camber.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `inlet_offset_deg` | Continuous | ° | -3 | 2 | 6 |
+| `camber_deg` | Continuous | ° | 4 | 10 | 18 |
+| `blade_count` | Discrete integer | count | 6 | 9 | 12 |
+
+The optimizer proposes real values within the bounds. The case builder rounds
+`blade_count` to the nearest integer before using it.
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `efficiency` | 0.925743 | — |
+| Constraint | `pressure_rise_pa` | 235.652 Pa | ≥ 212.087 Pa (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include shrouded blades without tip clearance.
 
 ## Mesh and results
 
@@ -55,22 +88,6 @@ or move the cutaway to another location.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `periodic_a`, `periodic_b` | `cyclic` | `cyclic` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `inlet_offset_deg` | ° | -3 | 2 | 6 |
-| `camber_deg` | ° | 4 | 10 | 18 |
-| `blade_count` | count | 6 | 9 | 12 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `efficiency` | 0.925743 | — |
-| Constraint | `pressure_rise_pa` | 235.652 Pa | ≥ 212.087 Pa (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include shrouded blades without tip clearance.
 
 ## Reproduce the views
 

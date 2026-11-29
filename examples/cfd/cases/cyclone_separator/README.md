@@ -5,7 +5,40 @@
 A tangential inlet feeds a barrel and cone with a vortex finder. The gas solution drives one-way
 tracking for a single particle size.
 
-**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `cone_tip_radius_m` | Continuous | m | 0.03 | 0.038 | 0.05 |
+| `finder_radius_m` | Continuous | m | 0.035 | 0.045 | 0.055 |
+| `inlet_width_m` | Continuous | m | 0.03 | 0.04 | 0.05 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `capture_fraction` | 0.13 | — |
+| Constraint | `pressure_drop_pa` | 270.131 Pa | ≤ 324.157 Pa (20% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 0.012 m background cell size at `smoke`
+and 0.006 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+Particle tracking follows the steady flow solve at either level.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include one-way coupled particles of one size.
 
 ## Mesh and results
 
@@ -35,22 +68,6 @@ failed quality checks. The measured flow imbalance was 0.00%.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `walls`, `dust` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `cone_tip_radius_m` | m | 0.03 | 0.038 | 0.05 |
-| `finder_radius_m` | m | 0.035 | 0.045 | 0.055 |
-| `inlet_width_m` | m | 0.03 | 0.04 | 0.05 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `capture_fraction` | 0.13 | — |
-| Constraint | `pressure_drop_pa` | 270.131 Pa | ≤ 324.157 Pa (20% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include one-way coupled particles of one size.
 
 ## Reproduce the views
 

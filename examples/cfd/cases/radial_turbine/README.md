@@ -5,7 +5,37 @@
 A compressible inward-flow turbine receives heated gas through a spiral casing and vane row. The
 vane angle and runner exit offset affect delivered power and efficiency.
 
-**Solver** `rhoSimpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `rhoSimpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `vane_angle_deg` | Continuous | ° | 48 | 58 | 66 |
+| `exit_offset_deg` | Continuous | ° | -8 | 2 | 14 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `efficiency` | 0.534629 | — |
+| Constraint | `output_power_w` | 502.642 W | ≥ 452.378 W (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include two-dimensional blades, rectangular spiral casing with a radial
+slot over half a turn used as the inlet.
 
 ## Mesh and results
 
@@ -42,22 +72,6 @@ failed quality checks. The measured flow imbalance was 0.10%.
 | `blade_rotor`, `blade_vane`, `casing`, `hub`, `hub_rotor`, `shroud` | `noSlip` | `zeroGradient` |
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `vane_angle_deg` | ° | 48 | 58 | 66 |
-| `exit_offset_deg` | ° | -8 | 2 | 14 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `efficiency` | 0.534629 | — |
-| Constraint | `output_power_w` | 502.642 W | ≥ 452.378 W (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include two-dimensional blades, rectangular spiral casing with a radial
-slot over half a turn used as the inlet.
 
 ## Reproduce the views
 

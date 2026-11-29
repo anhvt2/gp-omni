@@ -6,7 +6,37 @@ One periodic passage represents a shrouded axial fan. Inlet angle offset, blade 
 chord fraction change the rotor duty while a pressure-rise constraint preserves its operating
 point.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `inlet_offset_deg` | Continuous | ° | -3 | 2 | 6 |
+| `camber_deg` | Continuous | ° | 4 | 10 | 18 |
+| `chord_fraction` | Continuous | — | 0.18 | 0.25 | 0.32 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `efficiency` | 0.925743 | — |
+| Constraint | `pressure_rise_pa` | 235.652 Pa | ≥ 212.087 Pa (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include shrouded blades without tip clearance.
 
 ## Mesh and results
 
@@ -57,22 +87,6 @@ or move the cutaway to another location.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `periodic_a`, `periodic_b` | `cyclic` | `cyclic` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `inlet_offset_deg` | ° | -3 | 2 | 6 |
-| `camber_deg` | ° | 4 | 10 | 18 |
-| `chord_fraction` | — | 0.18 | 0.25 | 0.32 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `efficiency` | 0.925743 | — |
-| Constraint | `pressure_rise_pa` | 235.652 Pa | ≥ 212.087 Pa (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include shrouded blades without tip clearance.
 
 ## Reproduce the views
 

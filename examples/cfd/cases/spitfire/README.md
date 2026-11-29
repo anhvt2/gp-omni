@@ -5,7 +5,38 @@
 A generated half-span airframe contains fuselage, elliptical wing, tailplane and fin. Angle of
 attack and wing twist change lift-to-drag ratio under a lift constraint.
 
-**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `angle_of_attack_deg` | Continuous | ° | 1 | 4 | 10 |
+| `wing_twist_deg` | Continuous | ° | -4 | -2 | 0 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `lift_to_drag` | 5.70904 | — |
+| Constraint | `lift_coefficient` | 0.420168 | ≥ 0.336135 (20% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 1.0 m background cell size at `smoke`
+and 0.5 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include simplified airframe, no propeller.
 
 ## Mesh and results
 
@@ -39,21 +70,6 @@ failed quality check. See the retained `log.checkMesh`. The measured flow imbala
 | `left` | `symmetry` | `symmetry` |
 | `right`, `ground`, `top` | `slip` | `zeroGradient` |
 | `fuselage`, `wing`, `tailplane`, `fin` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `angle_of_attack_deg` | ° | 1 | 4 | 10 |
-| `wing_twist_deg` | ° | -4 | -2 | 0 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `lift_to_drag` | 5.70904 | — |
-| Constraint | `lift_coefficient` | 0.420168 | ≥ 0.336135 (20% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include simplified airframe, no propeller.
 
 ## Reproduce the views
 

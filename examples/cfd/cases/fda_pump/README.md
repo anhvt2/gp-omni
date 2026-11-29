@@ -5,7 +5,38 @@
 A small generated radial pump moves a single-phase fluid analogue. Speed, outlet angle and
 casing gap change rotor wall shear and pressure rise.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `speed_ratio` | Continuous | — | 0.8 | 1 | 1.2 |
+| `outlet_angle_deg` | Continuous | ° | 20 | 40 | 55 |
+| `casing_gap_m` | Continuous | m | 0.0015 | 0.0025 | 0.004 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `wall_shear_pa` | 31.708 Pa | — |
+| Constraint | `pressure_rise_pa` | 23850.8 Pa | ≥ 20273.2 Pa (15% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include two-dimensional blades, rectangular spiral casing with a radial
+slot over half a turn, own geometry.
 
 ## Mesh and results
 
@@ -44,23 +75,6 @@ failed quality checks. The measured flow imbalance was 1.22%.
 | `blade_rotor`, `casing`, `hub`, `hub_rotor`, `shroud` | `noSlip` | `zeroGradient` |
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `speed_ratio` | — | 0.8 | 1 | 1.2 |
-| `outlet_angle_deg` | ° | 20 | 40 | 55 |
-| `casing_gap_m` | m | 0.0015 | 0.0025 | 0.004 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `wall_shear_pa` | 31.708 Pa | — |
-| Constraint | `pressure_rise_pa` | 23850.8 Pa | ≥ 20273.2 Pa (15% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include two-dimensional blades, rectangular spiral casing with a radial
-slot over half a turn, own geometry.
 
 ## Reproduce the views
 

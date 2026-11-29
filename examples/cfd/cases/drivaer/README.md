@@ -5,7 +5,40 @@
 A generated notchback half-model includes simplified wheels and a stationary ground plane. Rear
 slant, diffuser angle and trunk height vary under a body-volume constraint.
 
-**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `rear_slant_deg` | Continuous | ° | 18 | 26 | 35 |
+| `diffuser_angle_deg` | Continuous | ° | 0 | 3 | 8 |
+| `trunk_height_m` | Continuous | m | 0.9 | 1.02 | 1.15 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `drag_coefficient` | 0.602852 | — |
+| Constraint | `volume_m3` | 7.27288 m³ | ≥ 7.05469 m³ (3% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 0.4 m background cell size at `smoke`
+and 0.2 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include own geometry, not the published DrivAer model. static wheels and
+ground.
 
 ## Mesh and results
 
@@ -39,23 +72,6 @@ failed quality checks. The measured flow imbalance was 0.00%.
 | `left` | `symmetry` | `symmetry` |
 | `right`, `top` | `slip` | `zeroGradient` |
 | `ground`, `body`, `cabin`, `wheels`, `axles` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `rear_slant_deg` | ° | 18 | 26 | 35 |
-| `diffuser_angle_deg` | ° | 0 | 3 | 8 |
-| `trunk_height_m` | m | 0.9 | 1.02 | 1.15 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `drag_coefficient` | 0.602852 | — |
-| Constraint | `volume_m3` | 7.27288 m³ | ≥ 7.05469 m³ (3% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include own geometry, not the published DrivAer model. static wheels and
-ground.
 
 ## Reproduce the views
 

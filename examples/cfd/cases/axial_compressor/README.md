@@ -5,7 +5,37 @@
 A representative compressible compressor stage has a rotor and stator with matching periodic
 sectors. Camber, stator angle and speed affect efficiency and pressure ratio.
 
-**Solver** `rhoSimpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `rhoSimpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `camber_deg` | Continuous | ° | 4 | 8 | 14 |
+| `stator_angle_deg` | Continuous | ° | 20 | 32 | 45 |
+| `speed_ratio` | Continuous | — | 0.8 | 1 | 1.1 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `efficiency` | 0.881114 | — |
+| Constraint | `pressure_ratio` | 1.01891 | ≥ 1.00872 (1% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include equal blade counts, frozen rotor, no tip clearance.
 
 ## Mesh and results
 
@@ -54,22 +84,6 @@ or move the cutaway to another location.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `periodic_a`, `periodic_b` | `cyclic` | `cyclic` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `camber_deg` | ° | 4 | 8 | 14 |
-| `stator_angle_deg` | ° | 20 | 32 | 45 |
-| `speed_ratio` | — | 0.8 | 1 | 1.1 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `efficiency` | 0.881114 | — |
-| Constraint | `pressure_ratio` | 1.01891 | ≥ 1.00872 (1% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include equal blade counts, frozen rotor, no tip clearance.
 
 ## Reproduce the views
 

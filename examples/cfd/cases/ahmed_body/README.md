@@ -5,7 +5,40 @@
 A half-width Ahmed body sits above a stationary ground plane in a 40 m/s wind tunnel. The rear
 slant, diffuser and nose rounding control the shape at a constrained body volume.
 
-**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `slant_angle_deg` | Continuous | ° | 12 | 25 | 35 |
+| `slant_length_m` | Continuous | m | 0.15 | 0.222 | 0.25 |
+| `diffuser_angle_deg` | Continuous | ° | 0 | 2 | 8 |
+| `nose_radius_m` | Continuous | m | 0.06 | 0.1 | 0.12 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `drag_coefficient` | 0.716885 | — |
+| Constraint | `volume_m3` | 0.111309 m³ | ≥ 0.10797 m³ (3% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 0.16 m background cell size at `smoke`
+and 0.08 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include no support stilts, rounding only in side view.
 
 ## Mesh and results
 
@@ -40,23 +73,6 @@ failed quality checks. The measured flow imbalance was 0.00%.
 | `left` | `symmetry` | `symmetry` |
 | `right`, `top` | `slip` | `zeroGradient` |
 | `ground`, `body` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `slant_angle_deg` | ° | 12 | 25 | 35 |
-| `slant_length_m` | m | 0.15 | 0.222 | 0.25 |
-| `diffuser_angle_deg` | ° | 0 | 2 | 8 |
-| `nose_radius_m` | m | 0.06 | 0.1 | 0.12 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `drag_coefficient` | 0.716885 | — |
-| Constraint | `volume_m3` | 0.111309 m³ | ≥ 0.10797 m³ (3% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include no support stilts, rounding only in side view.
 
 ## Reproduce the views
 

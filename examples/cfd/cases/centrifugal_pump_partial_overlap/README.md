@@ -5,7 +5,37 @@
 A full-wheel impeller and spiral casing run with a transient partial-overlap interface. Casing
 outlet offset and speed affect the power needed to maintain pressure rise.
 
-**Solver** `pimpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `pimpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `outlet_offset` | Continuous | — | 0.1 | 0.25 | 0.4 |
+| `speed_ratio` | Continuous | — | 0.85 | 1 | 1.15 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `shaft_power_w` | 3842.38 W | — |
+| Constraint | `pressure_rise_pa` | 65086.3 Pa | ≥ 45560.4 Pa (30% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 50 time steps at `smoke`
+and 2,000 at `standard`. The saved smoke field captures early flow evolution.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include two-dimensional blades, rectangular spiral casing with a
+radial slot over half a turn, short transient.
 
 ## Mesh and results
 
@@ -46,22 +76,6 @@ failed quality checks. The measured transient flow mismatch was 5.48%.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `rotor_couple`, `volute_couple` | `cyclicACMI` | `cyclicACMI` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `outlet_offset` | — | 0.1 | 0.25 | 0.4 |
-| `speed_ratio` | — | 0.85 | 1 | 1.15 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `shaft_power_w` | 3842.38 W | — |
-| Constraint | `pressure_rise_pa` | 65086.3 Pa | ≥ 45560.4 Pa (30% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The short transient represents startup or
-early evolution. Model limits include two-dimensional blades, rectangular spiral casing with a
-radial slot over half a turn, short transient.
 
 ## Reproduce the views
 

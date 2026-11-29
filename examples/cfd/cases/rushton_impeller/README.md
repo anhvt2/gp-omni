@@ -5,7 +5,37 @@
 A six-blade disc turbine drives circulation in an unbaffled vessel. Diameter, clearance and
 speed change shaft power while preserving the measured mixing speed.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `impeller_diameter_m` | Continuous | m | 0.22 | 0.267 | 0.32 |
+| `impeller_height_m` | Continuous | m | 0.2 | 0.27 | 0.4 |
+| `speed_rad_s` | Continuous | rad/s | 7 | 10.5 | 16 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `shaft_power_w` | 18.2863 W | — |
+| Constraint | `mean_speed_m_s` | 0.198483 m/s | ≥ 0.178634 m/s (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include single phase, flat bottom.
 
 ## Mesh and results
 
@@ -45,22 +75,6 @@ failed quality checks.
 | `bottom`, `impeller`, `tank` | `noSlip` | `zeroGradient` |
 | `lid` | `slip` | `zeroGradient` |
 | `shaft` | `rotatingWallVelocity` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `impeller_diameter_m` | m | 0.22 | 0.267 | 0.32 |
-| `impeller_height_m` | m | 0.2 | 0.27 | 0.4 |
-| `speed_rad_s` | rad/s | 7 | 10.5 | 16 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `shaft_power_w` | 18.2863 W | — |
-| Constraint | `mean_speed_m_s` | 0.198483 m/s | ≥ 0.178634 m/s (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include single phase, flat bottom.
 
 ## Reproduce the views
 

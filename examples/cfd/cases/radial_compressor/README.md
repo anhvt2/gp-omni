@@ -5,7 +5,37 @@
 A full radial compressor wheel discharges through a spiral casing. Backsweep and outlet width
 affect efficiency and the stage pressure ratio.
 
-**Solver** `rhoSimpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `rhoSimpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `backsweep_deg` | Continuous | ° | 20 | 35 | 50 |
+| `outlet_width_m` | Continuous | m | 0.006 | 0.008 | 0.011 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `efficiency` | 0.5273 | — |
+| Constraint | `pressure_ratio` | 1.1173 | ≥ 1.10613 (1% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include two-dimensional blades, rectangular spiral casing with a radial
+slot over half a turn.
 
 ## Mesh and results
 
@@ -43,22 +73,6 @@ failed quality checks. The measured flow imbalance was 0.22%.
 | `blade_rotor`, `casing`, `hub`, `hub_rotor`, `shroud` | `noSlip` | `zeroGradient` |
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `backsweep_deg` | ° | 20 | 35 | 50 |
-| `outlet_width_m` | m | 0.006 | 0.008 | 0.011 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `efficiency` | 0.5273 | — |
-| Constraint | `pressure_ratio` | 1.1173 | ≥ 1.10613 (1% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include two-dimensional blades, rectangular spiral casing with a radial
-slot over half a turn.
 
 ## Reproduce the views
 

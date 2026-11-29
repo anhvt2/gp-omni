@@ -5,7 +5,39 @@
 Idealized tubes represent a tracheal constriction and a bifurcation into two bronchi. The model
 uses steady prescribed inhalation with pressure outlets.
 
-**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `constriction_ratio` | Continuous | — | 0.55 | 0.7 | 0.9 |
+| `constriction_position` | Continuous | — | 0.25 | 0.45 | 0.7 |
+| `branch_angle_deg` | Continuous | ° | 25 | 38 | 55 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `pressure_drop_pa` | 5.86313 Pa | — |
+| Constraint | `left_flow_fraction` | 0.512709 | ≥ 0.435802 (15% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 0.0022 m background cell size at `smoke`
+and 0.0011 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include idealized tubes, steady inhalation.
 
 ## Mesh and results
 
@@ -35,22 +67,6 @@ failed quality checks. The measured flow imbalance was 0.00%.
 | `mouth` | `flowRateInletVelocity` | `zeroGradient` |
 | `left`, `right` | `pressureInletOutletVelocity` | `fixedValue` |
 | `walls` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `constriction_ratio` | — | 0.55 | 0.7 | 0.9 |
-| `constriction_position` | — | 0.25 | 0.45 | 0.7 |
-| `branch_angle_deg` | ° | 25 | 38 | 55 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `pressure_drop_pa` | 5.86313 Pa | — |
-| Constraint | `left_flow_fraction` | 0.512709 | ≥ 0.435802 (15% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include idealized tubes, steady inhalation.
 
 ## Reproduce the views
 

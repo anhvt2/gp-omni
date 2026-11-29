@@ -5,7 +5,39 @@
 A single rounded train car is simulated above a stationary ground plane at a prescribed inlet
 speed. Nose length, shape and yaw affect drag under a volume constraint.
 
-**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `nose_length_m` | Continuous | m | 0.5 | 0.9 | 1.4 |
+| `nose_exponent` | Continuous | — | 0.35 | 0.55 | 0.8 |
+| `yaw_deg` | Continuous | ° | 0 | 3 | 10 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `drag_coefficient` | 0.288646 | — |
+| Constraint | `volume_m3` | 1.15257 m³ | ≥ 1.09494 m³ (5% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 0.22 m background cell size at `smoke`
+and 0.11 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include single car, stationary ground.
 
 ## Mesh and results
 
@@ -35,22 +67,6 @@ failed quality checks. The measured flow imbalance was 0.00%.
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `left`, `right`, `top` | `slip` | `zeroGradient` |
 | `ground`, `train` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `nose_length_m` | m | 0.5 | 0.9 | 1.4 |
-| `nose_exponent` | — | 0.35 | 0.55 | 0.8 |
-| `yaw_deg` | ° | 0 | 3 | 10 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `drag_coefficient` | 0.288646 | — |
-| Constraint | `volume_m3` | 1.15257 m³ | ≥ 1.09494 m³ (5% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include single car, stationary ground.
 
 ## Reproduce the views
 

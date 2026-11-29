@@ -5,7 +5,40 @@
 An axisymmetric wedge contains an idealized poppet, seat and outlet passage. Cone angle, lift
 and seat radius change the flow restriction and force on the poppet.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `cone_half_angle_deg` | Continuous | ° | 30 | 42 | 55 |
+| `lift_m` | Continuous | m | 0.0012 | 0.002 | 0.003 |
+| `seat_radius_m` | Continuous | m | 0.0055 | 0.0064 | 0.0072 |
+
+Geometry generation rejects a design if the minimum radial seat clearance is 0.2 mm or less.
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `pressure_loss_pa` | 9888.37 Pa | — |
+| Constraint | `flow_force_n` | 0.350234 N | ≤ 0.402769 N (15% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base sampling counts in the two refined directions.
+The wedge stays one cell thick.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include axisymmetric, no structural analysis.
 
 ## Mesh and results
 
@@ -39,22 +72,6 @@ failed quality checks. The measured flow imbalance was 0.00%.
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `plug`, `walls` | `noSlip` | `zeroGradient` |
 | `wedge_back`, `wedge_front` | `wedge` | `wedge` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `cone_half_angle_deg` | ° | 30 | 42 | 55 |
-| `lift_m` | m | 0.0012 | 0.002 | 0.003 |
-| `seat_radius_m` | m | 0.0055 | 0.0064 | 0.0072 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `pressure_loss_pa` | 9888.37 Pa | — |
-| Constraint | `flow_force_n` | 0.350234 N | ≤ 0.402769 N (15% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include axisymmetric, no structural analysis.
 
 ## Reproduce the views
 

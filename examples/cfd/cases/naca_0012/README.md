@@ -5,7 +5,34 @@
 A two-dimensional NACA 0012 section uses a structured O-grid and far-field boundary conditions.
 Angle of attack changes lift-to-drag ratio under a minimum lift constraint.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `angle_deg` | Continuous | ° | 1 | 5 | 12 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `lift_to_drag` | 15.8758 | — |
+| Constraint | `lift_coefficient` | 0.470017 | ≥ 0.376014 (20% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base sampling counts in the two refined directions.
+The spanwise slab stays one cell thick.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
 
 ## Mesh and results
 
@@ -27,20 +54,6 @@ failed quality checks.
 | `airfoil` | `noSlip` | `zeroGradient` |
 | `back`, `front` | `empty` | `empty` |
 | `farfield` | `freestreamVelocity` | `freestreamPressure` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `angle_deg` | ° | 1 | 5 | 12 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `lift_to_drag` | 15.8758 | — |
-| Constraint | `lift_coefficient` | 0.470017 | ≥ 0.376014 (20% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference.
 
 ## Reproduce the views
 

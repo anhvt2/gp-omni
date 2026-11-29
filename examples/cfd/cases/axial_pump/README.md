@@ -5,7 +5,37 @@
 This water pump combines a rotor and stator in a periodic annular passage. The design varies
 rotor incidence and camber and stator offset at the prescribed operating point.
 
-**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** structured `polyMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `incidence_deg` | Continuous | ° | -2 | 2 | 6 |
+| `camber_deg` | Continuous | ° | 5 | 10 | 16 |
+| `stator_offset_deg` | Continuous | ° | -6 | 0 | 6 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Maximize** | `efficiency` | 0.917024 | — |
+| Constraint | `pressure_rise_pa` | 26958.8 Pa | ≥ 24262.9 Pa (10% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`standard` doubles the base cell counts in each refined grid direction.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include equal blade counts, frozen rotor, no tip clearance.
 
 ## Mesh and results
 
@@ -54,22 +84,6 @@ or move the cutaway to another location.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `outlet` | `pressureInletOutletVelocity` | `fixedValue` |
 | `periodic_a`, `periodic_b` | `cyclic` | `cyclic` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `incidence_deg` | ° | -2 | 2 | 6 |
-| `camber_deg` | ° | 5 | 10 | 16 |
-| `stator_offset_deg` | ° | -6 | 0 | 6 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Maximize** | `efficiency` | 0.917024 | — |
-| Constraint | `pressure_rise_pa` | 26958.8 Pa | ≥ 24262.9 Pa (10% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include equal blade counts, frozen rotor, no tip clearance.
 
 ## Reproduce the views
 

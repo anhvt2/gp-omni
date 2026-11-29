@@ -5,7 +5,39 @@
 A tapered supply pipe feeds three nozzles. Branch angle and radii control the flow split under a
 pressure-loss constraint.
 
-**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Level** `smoke`
+**Solver** `simpleFoam` · **Mesh** `snappyHexMesh` · **Gallery level** `smoke`
+
+## Design and reference measurements
+
+### Design variables
+
+| Variable | Type | Unit | Lower | Reference | Upper |
+| --- | --- | --- | ---: | ---: | ---: |
+| `branch_angle_deg` | Continuous | ° | 30 | 45 | 65 |
+| `branch_radius_m` | Continuous | m | 0.04 | 0.05 | 0.06 |
+| `end_radius_m` | Continuous | m | 0.055 | 0.07 | 0.09 |
+
+### Objective and constraints
+
+| Role | Metric | Reference | Smoke campaign bound |
+| --- | --- | ---: | ---: |
+| **Minimize** | `nozzle_imbalance` | 0.0122185 | — |
+| Constraint | `pressure_loss_pa` | 7084.51 Pa | ≤ 8501.41 Pa (20% margin) |
+
+A design is feasible if the run succeeds and all listed limits are met. A failed
+run or a violated limit is infeasible. Each campaign recalculates the limits
+from its own reference solve at the selected level.
+
+### Mesh fidelity
+
+`snappyHexMesh` uses a nominal 0.024 m background cell size at `smoke`
+and 0.012 m at `standard`. Surface and region refinement levels are
+held fixed for the same design.
+The solver is configured for 200 steady iterations at `smoke`
+and 2,000 at `standard`.
+See the [mesh level settings](../../README.md#mesh-fidelity) for the shared options.
+
+Model limits include three nozzles, single phase.
 
 ## Mesh and results
 
@@ -35,22 +67,6 @@ failed quality checks. The measured flow imbalance was 0.00%.
 | `inlet` | `flowRateInletVelocity` | `zeroGradient` |
 | `nozzle_1`, `nozzle_2`, `nozzle_3` | `pressureInletOutletVelocity` | `fixedValue` |
 | `walls` | `noSlip` | `zeroGradient` |
-
-## Design and reference measurements
-
-| Variable | Unit | Lower | Reference | Upper |
-| --- | --- | ---: | ---: | ---: |
-| `branch_angle_deg` | ° | 30 | 45 | 65 |
-| `branch_radius_m` | m | 0.04 | 0.05 | 0.06 |
-| `end_radius_m` | m | 0.055 | 0.07 | 0.09 |
-
-| Role | Metric | Reference | Campaign bound |
-| --- | --- | ---: | ---: |
-| **Minimize** | `nozzle_imbalance` | 0.0122185 | — |
-| Constraint | `pressure_loss_pa` | 7084.51 Pa | ≤ 8501.41 Pa (20% margin) |
-
-This smoke run checks the workflow on a coarse mesh. The saved iteration is a coarse-run
-reference. Model limits include three nozzles, single phase.
 
 ## Reproduce the views
 
