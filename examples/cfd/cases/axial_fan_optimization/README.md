@@ -17,13 +17,22 @@ count as a design variable alongside inlet angle offset and camber.
 The full domain uses 9 rotated copies of the solved passage. The gallery joins the matching faces across each seam.
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+Speed colors use saved fluid-cell values, including the cells next to walls.
+See how to [read the rotating-machinery views](../../README.md#rotating-machinery-views).
+
+### Rotor surface mesh
+
+[![Isometric mesh of the rotor blades and hub](rotor_mesh_3d.png)](rotor_mesh_3d.png)
+
+The surface mesh isolates the rotor blades and hub within the fluid domain.
+
 ### Diagnostic sections
 
 | Initial mesh with cell edges | Solved field |
 | --- | --- |
 | ![Initial axial_fan_optimization mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
 
-Initial mesh and solved field on the `x = 0.16 m` plane. The results show point data for `U` at
+Initial mesh and solved field on the `x = 0.16 m` plane. The results show cell data for `U` at
 iteration 200. At the reference blade count and geometry, the resulting mesh and speed field
 match the axial fan reference.
 

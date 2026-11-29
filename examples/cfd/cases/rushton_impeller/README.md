@@ -15,6 +15,9 @@ speed change shaft power while preserving the measured mixing speed.
 
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+Speed colors use saved fluid-cell values, including the cells next to walls.
+See how to [read the rotating-machinery views](../../README.md#rotating-machinery-views).
+
 ### Impeller surface mesh
 
 [![Isometric view of the impeller and shaft wall mesh](rotor_mesh_3d.png)](rotor_mesh_3d.png)
@@ -28,7 +31,7 @@ The vessel hides the impeller in the full-domain view. This close-up shows the `
 | --- | --- |
 | ![Initial rushton_impeller mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
 
-Initial mesh and solved field on the `y = 0 m` plane. The results show point data for `U` at
+Initial mesh and solved field on the `y = 0 m` plane. The results show cell data for `U` at
 iteration 200. The vertical cut shows the circulation speed in the single-phase vessel. The
 shaft-power objective is derived from torque.
 

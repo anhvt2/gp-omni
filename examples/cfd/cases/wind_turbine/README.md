@@ -17,6 +17,9 @@ objective is extracted power under a blade-root moment limit.
 The full domain uses 3 rotated copies of the solved passage. The gallery joins the matching faces across each seam.
 The full-domain solution uses a cutaway to expose the field inside the mesh.
 
+Speed colors use saved fluid-cell values, including the cells next to walls.
+See how to [read the rotating-machinery views](../../README.md#rotating-machinery-views).
+
 ### Rotor surface mesh
 
 [![Isometric view of the reconstructed blade and hub wall mesh](rotor_mesh_3d.png)](rotor_mesh_3d.png)
@@ -29,7 +32,7 @@ The rotor close-up shows the blade and hub patches exported from the OpenFOAM me
 | --- | --- |
 | ![Initial wind_turbine mesh section](mesh.png) | ![Speed \|U\| (m/s) at iteration 200](results.png) |
 
-Initial mesh and solved field on the `x = 5 m` plane. The results show point data for `U` at
+Initial mesh and solved field on the `x = 5 m` plane. The results show cell data for `U` at
 iteration 200. The speed cut shows the flow through and behind the rotor section. The root
 moment is a separately measured load.
 

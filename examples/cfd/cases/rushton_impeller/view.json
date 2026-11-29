@@ -18,7 +18,8 @@
       -1,
       0
     ],
-    "field": "U"
+    "field": "U",
+    "association": "CELLS"
   },
   "isometric": {"rotor_patches": ["impeller", "shaft"]}
 }
