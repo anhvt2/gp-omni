@@ -13,4 +13,4 @@ from gp_omni.build.gpr import GPR
 from gp_omni.opt.config import bo_config
 
 __all__ = ["GPC", "GPR", "ar1_cokriging", "bo_config", "dag_cokriging"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

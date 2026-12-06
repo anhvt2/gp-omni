@@ -13,5 +13,6 @@ complete Bayesian optimization pipeline.
 | [ParaView Fast colormap](colormap.md) | Default palette for CFD and FEM solution fields |
 | [Configuration](../config/README.md) | Model, training, inference, and optimization defaults |
 | [Visual identity](visual_identity.md) | Repo icon, banner, palette, and naming |
+| [Release history](release/README.md) | Version history, release notes, and downloads |
 
 [Back to GP-Omni](../README.md)
