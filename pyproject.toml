@@ -1,6 +1,6 @@
 [project]
 name = "gp-omni"
-version = "0.1.0"
+version = "0.2.0"
 description = "Consolidated Gaussian process layer over GPyTorch and BoTorch, with AR1 co-kriging"
 authors = [{ name = "Anh Tran", email = "anh.vt2@gmail.com" }]
 license = { text = "Apache-2.0" }
